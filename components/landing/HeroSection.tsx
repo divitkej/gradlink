@@ -3,7 +3,6 @@
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import AnimatedTextCycle from "../anim/AnimatedTextCycle";
-import Magnetic from "../anim/Magnetic";
 import HeroDashboard from "./HeroDashboard";
 import { Button } from "../ui/primitives";
 
@@ -125,14 +124,10 @@ export default function HeroSection() {
             style={{ display: "flex", gap: 12, flexWrap: "wrap" }}
             className="hero-ctas"
           >
-            <Magnetic>
-              <Button href="/sign-up" variant="primary" icon={<ArrowRight size={17} />}>
-                Get Started
-              </Button>
-            </Magnetic>
-            <Magnetic>
-              <Button href="#platform" variant="secondary">Explore Platform</Button>
-            </Magnetic>
+            <Button href="/sign-up" variant="primary" icon={<ArrowRight size={17} />}>
+              Get Started
+            </Button>
+            <Button href="#platform" variant="secondary">Explore Platform</Button>
           </motion.div>
 
         </div>
