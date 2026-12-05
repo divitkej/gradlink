@@ -190,7 +190,6 @@ export default function ProductJourneySection() {
     <Section id="journey">
       <SectionHeading
         badge="How It Works"
-        align="center"
         title="One platform for the complete career journey."
         subtitle="GradLeap connects preparation, live engagement, follow-up, and outcome reporting in one continuous loop."
       />
