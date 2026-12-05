@@ -216,7 +216,7 @@ export function SectionHeading({
   badge,
   title,
   subtitle,
-  align = "left",
+  align = "center",
   accent = "var(--accent)",
 }: {
   badge: string;

@@ -50,15 +50,15 @@ function Ring({ v, label, delay }: { v: number; label: string; delay: number }) 
 export default function ReadinessSection() {
   return (
     <Section id="readiness">
-      <div className="readiness-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 56, alignItems: "start" }}>
+      <SectionHeading
+        badge="Student Readiness"
+        title="Know who is ready before recruiters arrive."
+        subtitle="GradLeap helps career centers identify which students need support before they walk into the fair."
+      />
+      <div className="readiness-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 56, alignItems: "start", marginTop: 56 }}>
         <div>
-          <SectionHeading
-            badge="Student Readiness"
-            title="Know who is ready before recruiters arrive."
-            subtitle="GradLeap helps career centers identify which students need support before they walk into the fair."
-          />
           <div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 40 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               {competencies.map((c, i) => (
                 <div key={c.l}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
