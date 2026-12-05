@@ -11,6 +11,7 @@ import {
 import Logo from "@/components/Logo";
 import { useSession, ROLE_LABEL, type AppRole } from "@/lib/session";
 import { useActiveEvent } from "@/lib/use-active-event";
+import { studentPath } from "@/lib/site";
 import { useUnreadMessages } from "@/lib/notifications";
 import { getPlanChoice } from "@/lib/billing";
 import EventGate from "@/components/events/EventGate";
@@ -192,7 +193,7 @@ export default function DashboardShell({
   // Auth gate + role lock: must be signed in, and can only view your own role's pages.
   useEffect(() => {
     if (!ready) return;
-    if (!session) { router.replace(lastRole.current === "student" ? "/students/sign-in" : "/sign-in"); return; }
+    if (!session) { router.replace(lastRole.current === "student" ? studentPath("/students/sign-in") : "/sign-in"); return; }
     lastRole.current = session.role;
     if (role && session.role !== role) { router.replace(roleHome(session.role)); }
   }, [ready, session, role, router]);
