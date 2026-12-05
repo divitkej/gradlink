@@ -205,7 +205,7 @@ export default function SignUpForm({ role, alumniCode = "", signInHref = "/sign-
     <Card>
       <div style={{ display: "flex", justifyContent: "center", marginBottom: 18 }}><Logo size={24} /></div>
 
-      <div style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "4px 12px", borderRadius: "var(--r-full)", border: "1px solid var(--border-strong)", background: "rgba(255,255,255,0.08)", margin: "0 auto 14px", color: c.accent, fontSize: 12, fontWeight: 600 }}>
+      <div style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "4px 12px", borderRadius: "var(--r-sm)", border: "1px solid var(--border-strong)", background: "rgba(255,255,255,0.08)", margin: "0 auto 14px", color: c.accent, fontSize: 12, fontWeight: 600 }}>
         <BadgeIcon size={14} />
         {c.badge}
       </div>

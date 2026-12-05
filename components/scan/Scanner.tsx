@@ -13,6 +13,9 @@ import { Button } from "@/components/ui/primitives";
 import { useSession, ROLE_LABEL } from "@/lib/session";
 import { useActiveEvent } from "@/lib/use-active-event";
 import { getRegisteredStudents, getRegisteredCompanies, type StudentRow, type CompanyRow } from "@/lib/db";
+import { isProfileId, scanTarget } from "@/lib/scan-link";
+
+const NOT_GRADLEAP = "That isn't a GradLeap QR code. Scan the QR on a GradLeap profile or booth.";
 
 function roleHome(role: string) {
   return role === "event_manager" ? "/dashboard/event-manager" : `/dashboard/${role}`;
@@ -52,22 +55,25 @@ export default function Scanner() {
     return () => { cancelled = true; };
   }, [viewer, eventId]);
 
-  function go(path: string) {
-    try {
-      const u = path.startsWith("http") ? new URL(path) : null;
-      router.push(u ? u.pathname + u.search : path);
-    } catch {
-      router.push(path);
-    }
+  /** Opens a scanned or pasted GradLeap code. Returns false for anything else. */
+  function open(raw: string): boolean {
+    const target = scanTarget(raw);
+    if (!target) return false;
+    router.push(target);
+    return true;
   }
 
   function submitManual() {
     const v = manual.trim();
     if (!v) return;
-    if (v.includes("/scan/")) return go(v);
-    // bare id — guess by viewer
-    if (viewer === "student") go(`/scan/company/${v}?eventId=${eventId}`);
-    else go(`/scan/student/${v}?eventId=${eventId}`);
+    setCamErr(null);
+    if (v.includes("/")) {
+      if (!open(v)) setCamErr(NOT_GRADLEAP);
+      return;
+    }
+    if (!isProfileId(v)) { setCamErr("Paste the QR link, or the ID printed under the QR code."); return; }
+    // A bare id: a student scans companies, everyone else scans students.
+    router.push(viewer === "student" ? `/scan/company/${v}?eventId=${eventId}` : `/scan/student/${v}?eventId=${eventId}`);
   }
 
   async function startCamera() {
@@ -96,7 +102,11 @@ export default function Scanner() {
             if (detector) {
               const codes = await detector.detect(video);
               if (run !== runRef.current) return;
-              if (codes.length) { const v = codes[0].rawValue; stopCamera(); go(v); return; }
+              if (codes.length) {
+                const v = codes[0].rawValue;
+                if (scanTarget(v)) { stopCamera(); open(v); return; }
+                setCamErr(NOT_GRADLEAP);
+              }
             } else if (ctx && frame++ % 2 === 0) {
               const scale = Math.min(1, 640 / video.videoWidth);
               canvas.width = Math.round(video.videoWidth * scale);
@@ -104,7 +114,10 @@ export default function Scanner() {
               ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
               const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
               const code = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
-              if (code && code.data) { stopCamera(); go(code.data); return; }
+              if (code && code.data) {
+                if (scanTarget(code.data)) { stopCamera(); open(code.data); return; }
+                setCamErr(NOT_GRADLEAP);
+              }
             }
           } catch { /* keep trying */ }
         }
@@ -224,7 +237,7 @@ export default function Scanner() {
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {people.map((p) => (
-                <button key={p.id} onClick={() => go(p.route)}
+                <button key={p.id} onClick={() => router.push(p.route)}
                   style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 13px", cursor: "pointer", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textAlign: "left", transition: "border-color 0.15s" }}>
                   <Avatar name={p.name} size={38} tone={p.tone ?? "var(--accent)"} />
                   <span style={{ flex: 1, minWidth: 0 }}>

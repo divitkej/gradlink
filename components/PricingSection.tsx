@@ -63,7 +63,7 @@ export default function PricingSection() {
   return (
     <section style={{ position: "relative", zIndex: 1, padding: "clamp(90px, 12vh, 140px) 24px 100px", maxWidth: 1100, margin: "0 auto" }}>
       <div style={{ textAlign: "center", marginBottom: 52 }}>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "4px 12px", borderRadius: "var(--r-full)", border: "1px solid var(--border-strong)", background: "rgba(255,255,255,0.08)", color: "var(--accent)", fontSize: 12, fontWeight: 600, marginBottom: 18 }}>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "4px 12px", borderRadius: "var(--r-sm)", border: "1px solid var(--border-strong)", background: "rgba(255,255,255,0.08)", color: "var(--accent)", fontSize: 12, fontWeight: 600, marginBottom: 18 }}>
           Pricing
         </div>
         <h1 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(30px, 5vw, 48px)", fontWeight: 700, letterSpacing: "-0.03em", color: "var(--text)", marginBottom: 14, lineHeight: 1.1 }}>
@@ -105,7 +105,7 @@ export default function PricingSection() {
             }}
           >
             {plan.highlight && (
-              <div style={{ position: "absolute", top: -11, left: "clamp(24px, 3.5vw, 34px)", display: "inline-flex", alignItems: "center", padding: "3px 11px", borderRadius: "var(--r-full)", fontSize: 11, fontWeight: 700, letterSpacing: "0.03em", color: "#0A0A0A", background: "linear-gradient(100deg, var(--accent), var(--accent-2))" }}>
+              <div style={{ position: "absolute", top: -11, left: "clamp(24px, 3.5vw, 34px)", display: "inline-flex", alignItems: "center", padding: "3px 11px", borderRadius: "var(--r-sm)", fontSize: 11, fontWeight: 700, letterSpacing: "0.03em", color: "#0A0A0A", background: "linear-gradient(100deg, var(--accent), var(--accent-2))" }}>
                 Most popular
               </div>
             )}

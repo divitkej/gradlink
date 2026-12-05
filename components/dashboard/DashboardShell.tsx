@@ -329,7 +329,7 @@ export default function DashboardShell({
             <Menu size={18} />
           </button>
           <h1 style={{ fontFamily: "var(--font-display)", fontSize: 16, fontWeight: 600, color: "var(--text)" }}>{title}</h1>
-          <span className="dash-rolechip" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 600, color: "var(--accent)", background: "rgba(255,255,255,0.08)", border: "1px solid var(--border-strong)", borderRadius: "var(--r-full)", padding: "3px 10px" }}>
+          <span className="dash-rolechip" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 600, color: "var(--accent)", background: "rgba(255,255,255,0.08)", border: "1px solid var(--border-strong)", borderRadius: "var(--r-sm)", padding: "3px 10px" }}>
             {ROLE_LABEL[activeRole]}
           </span>
           <div style={{ flex: 1 }} />

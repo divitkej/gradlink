@@ -70,7 +70,9 @@ const nextConfig: NextConfig = {
       { source: "/students", destination: "/", ...onStudentHost },
       { source: "/students/sign-in", destination: "/sign-in", ...onStudentHost },
     ];
-    return [...toDomain, ...student];
+    // Browsers and crawlers still ask for /favicon.ico; the icon is app/icon.svg.
+    const favicon = { source: "/favicon.ico", destination: "/icon.svg", permanent: true };
+    return [...toDomain, ...student, favicon];
   },
   async rewrites() {
     // beforeFiles, so they win over the landing page and the main sign-in,

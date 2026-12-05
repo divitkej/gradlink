@@ -6,6 +6,7 @@ export const metadata = {
   title: "Pricing · GradLeap",
   description:
     "GradLeap is free for students and employers. Colleges upgrade to Placement Pro for outcome reporting and exports.",
+  alternates: { canonical: "/pricing" },
 };
 
 export default function PricingPage() {

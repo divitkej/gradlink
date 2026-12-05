@@ -14,6 +14,9 @@ import Footer from "@/components/site/Footer";
 import StatementBand from "@/components/landing/StatementBand";
 import ProductReveal from "@/components/landing/ProductReveal";
 
+// Relative to metadataBase (app/layout.tsx), so it resolves to https://gradleap.online.
+export const metadata = { alternates: { canonical: "/" } };
+
 export default function Home() {
   return (
     <>

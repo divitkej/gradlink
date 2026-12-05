@@ -1,7 +1,7 @@
 import AuthShell from "@/components/gradleap/AuthShell";
 import SignUpForm from "@/components/gradleap/SignUpForm";
 
-export const metadata = { title: "Student sign-up · GradLeap" };
+export const metadata = { title: "Student sign-up · GradLeap", alternates: { canonical: "/sign-up/student" } };
 
 export default function StudentSignUp() {
   return (

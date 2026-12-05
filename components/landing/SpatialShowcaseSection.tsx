@@ -54,7 +54,7 @@ function MiniProfile() {
       </div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {["React", "Excel", "Public Speaking", "Marketing", "SQL"].map((s) => (
-          <span key={s} style={{ fontSize: 11, color: "var(--text-2)", background: "rgba(255,255,255,0.04)", border: "1px solid var(--border)", borderRadius: "var(--r-full)", padding: "3px 10px" }}>{s}</span>
+          <span key={s} style={{ fontSize: 11, color: "var(--text-2)", background: "rgba(255,255,255,0.04)", border: "1px solid var(--border)", borderRadius: "var(--r-sm)", padding: "3px 10px" }}>{s}</span>
         ))}
       </div>
       <div style={{ display: "flex", gap: 8 }}>

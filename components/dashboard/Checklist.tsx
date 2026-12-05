@@ -243,7 +243,7 @@ export default function Checklist({
                             <span style={{ display: "flex", alignItems: "center", gap: 7 }}>
                               <span style={{ fontSize: 13.5, fontWeight: 500, color: checked ? "var(--text-2)" : "var(--text)", textDecoration: checked ? "line-through" : "none" }}>{item.title}</span>
                               {isAuto && (
-                                <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, color: "var(--accent-2)", background: "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.25)", borderRadius: "var(--r-full)", padding: "1px 7px" }}>
+                                <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, color: "var(--accent-2)", background: "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.25)", borderRadius: "var(--r-sm)", padding: "1px 7px" }}>
                                   <Zap size={9} /> Auto
                                 </span>
                               )}

@@ -92,7 +92,7 @@ export default function AuthShell({
             color: "var(--text-2)",
             textDecoration: "none",
             padding: "8px 14px",
-            borderRadius: "var(--r-full)",
+            borderRadius: "var(--r-sm)",
             border: "1px solid var(--border)",
             background: "var(--glass)",
             backdropFilter: "blur(10px)",

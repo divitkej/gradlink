@@ -30,7 +30,8 @@ Every change, on every branch, must leave the repo in this shape. If a change ne
 | `lib/` | Client-side data access (`lib/db.ts`), auth (`lib/auth.ts`), utilities |
 | `lib/server/` | Server-only code for the API routes (auth, rpc, SQL, files, mail, rate limits, sign-up email rules) |
 | `db/` | Postgres schema (`db/schema.sql`) |
-| `scripts/` | Project scripts run through `npm run` |
+| `scripts/` | Project scripts run through `npm run` (`e2e-api.mjs` is the end-to-end API test, `npm run test:e2e`, localhost and a test database only) |
+| `tests/unit/` | Unit tests for plain logic, run with `npm test` (Node's built-in test runner, no extra dependency) |
 | `docs/checklists/` | Live launch checklists, one file per area |
 | `docs/brand/` | Sources for the share images and icons in `app/` |
 | `launch-board/` | Launch board generated from `docs/checklists/` by `launch-board/generate.mjs`. Edit `generate.mjs` or `template.html`, never the generated files |

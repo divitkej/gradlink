@@ -231,7 +231,7 @@ export default function HeroDashboard() {
                   color: "var(--text)",
                   background: "rgba(255,255,255,0.08)",
                   border: "1px solid rgba(255,255,255,0.2)",
-                  borderRadius: "var(--r-full)",
+                  borderRadius: "var(--r-sm)",
                   padding: "3px 9px",
                 }}
               >

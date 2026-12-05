@@ -103,7 +103,7 @@ export default function ProductReveal() {
             <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
               {["Workshop", "Consulting booth", "Mock", "Follow-up"].map((j, i) => (
                 <span key={j} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                  <span style={{ fontSize: 10.5, color: "var(--text)", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: "var(--r-full)", padding: "3px 8px" }}>{j}</span>
+                  <span style={{ fontSize: 10.5, color: "var(--text)", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: "var(--r-sm)", padding: "3px 8px" }}>{j}</span>
                   {i < 3 && <span style={{ color: "var(--accent-2)", fontSize: 11 }}>→</span>}
                 </span>
               ))}

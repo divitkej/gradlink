@@ -100,7 +100,7 @@ export function FlagPill({ label, tone = "cyan", icon }: { label: string; tone?:
         color: t.fg,
         background: t.bg,
         border: `1px solid ${t.bd}`,
-        borderRadius: "var(--r-full)",
+        borderRadius: "var(--r-sm)",
         padding: "5px 11px",
       }}
     >
@@ -169,7 +169,7 @@ export function TagRow({ items, tone = "cyan" }: { items: string[]; tone?: "cyan
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
       {items.map((s) => (
-        <span key={s} style={{ fontSize: 12.5, color: "var(--text-2)", background: colors[tone], border: "1px solid var(--border)", borderRadius: "var(--r-full)", padding: "5px 12px" }}>
+        <span key={s} style={{ fontSize: 12.5, color: "var(--text-2)", background: colors[tone], border: "1px solid var(--border)", borderRadius: "var(--r-sm)", padding: "5px 12px" }}>
           {s}
         </span>
       ))}
