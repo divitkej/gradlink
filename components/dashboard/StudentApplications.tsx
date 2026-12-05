@@ -220,7 +220,7 @@ export default function StudentApplications({ eventId }: { eventId: string }) {
       </SectionCard>
 
       <style>{`
-        @media (max-width: 720px) { .apps-stats { grid-template-columns: repeat(2, 1fr) !important; } .apps-form { grid-template-columns: 1fr !important; } }
+        @media (max-width: 720px) { .apps-stats { grid-template-columns: repeat(2, 1fr) !important; } .apps-form { grid-template-columns: minmax(0, 1fr) !important; } }
         @media (max-width: 560px) { .apps-row { flex-wrap: wrap; } }
       `}</style>
     </div>

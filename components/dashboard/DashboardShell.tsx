@@ -337,7 +337,7 @@ export default function DashboardShell({
             onClick={() => router.push("/dashboard/notifications")}
             aria-label={bellCount > 0 ? `Notifications, ${bellCount} unread` : "Notifications"}
             title={bellCount > 0 ? `${bellCount} unread` : "Notifications"}
-            style={{ position: "relative", background: "var(--glass)", border: "1px solid var(--border)", borderRadius: "var(--r-full)", color: "var(--text-2)", width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+            style={{ position: "relative", background: "var(--glass)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", color: "var(--text-2)", width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
           >
             <Bell size={17} />
             {bellCount > 0 && (

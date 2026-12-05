@@ -43,7 +43,7 @@ export default function WhyGradLeapSection() {
 
       <style>{`
         @media (max-width: 980px) { .why-grid { grid-template-columns: 1fr 1fr !important; } }
-        @media (max-width: 640px) { .why-grid { grid-template-columns: 1fr !important; gap: 36px !important; } }
+        @media (max-width: 640px) { .why-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 36px !important; } }
       `}</style>
     </Section>
   );

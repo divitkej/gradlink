@@ -90,7 +90,7 @@ function CompanyOverview({ eventId }: { eventId: string }) {
         <Reveal>
           <GlassPanel style={{ border: "1px solid var(--border-strong)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
-              <div>
+              <div style={{ minWidth: 0, maxWidth: "100%" }}>
                 <Badge tone={isLive ? "amber" : "muted"} pulse={isLive}>{eventTitle} · Booth {me?.booth_number ?? "not set"}</Badge>
                 <h2 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(22px,3vw,30px)", fontWeight: 700, color: "var(--text)", margin: "14px 0 6px" }}>{orgName} Recruiting</h2>
                 <p style={{ fontSize: 14.5, color: "var(--text-2)", maxWidth: 460 }}>Scan students at your booth, shortlist your best matches, and follow up, all from here.</p>
@@ -147,7 +147,7 @@ function CompanyOverview({ eventId }: { eventId: string }) {
       <style>{`
         .dash-row:hover { background: rgba(255,255,255,0.02); }
         @media (max-width: 1000px) { .dash-stats { grid-template-columns: repeat(3,1fr) !important; } }
-        @media (max-width: 900px) { .dash-2col { grid-template-columns: 1fr !important; } }
+        @media (max-width: 900px) { .dash-2col { grid-template-columns: minmax(0, 1fr) !important; } }
         @media (max-width: 520px) { .dash-stats { grid-template-columns: repeat(2,1fr) !important; } }
       `}</style>
     </>

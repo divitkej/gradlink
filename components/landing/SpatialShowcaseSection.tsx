@@ -14,7 +14,7 @@ const modules = [
   {
     icon: UserCircle,
     name: "Student Career Profile",
-    desc: "A verified career identity for every student.",
+    desc: "One career profile for every student, tied to their college email.",
     bullets: ["Resume, skills, projects, links", "Career goals and target roles", "Event history and company connections"],
     mini: "profile",
   },
@@ -28,7 +28,7 @@ const modules = [
   {
     icon: Radio,
     name: "Live Event Mode",
-    desc: "A real-time layer for career fairs and campus events.",
+    desc: "A live layer for career fairs and campus events.",
     bullets: ["QR scans and check-ins", "Booth queues and session tracking", "Digital event passport"],
     mini: "live",
   },

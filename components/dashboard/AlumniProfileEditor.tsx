@@ -79,7 +79,7 @@ export default function AlumniProfileEditor({ session }: { session: GLSession })
         {msg && <p role={msg.ok ? "status" : "alert"} style={{ fontSize: 12.5, color: msg.ok ? "var(--accent-2)" : "var(--danger)" }}>{msg.text}</p>}
         <div><SmallButton type="submit" tone="primary" icon={<Save size={13} />} disabled={saving}>{saving ? "Saving…" : "Save profile"}</SmallButton></div>
       </form>
-      <style>{`@media (max-width: 640px) { .alumni-form { grid-template-columns: 1fr !important; } }`}</style>
+      <style>{`@media (max-width: 640px) { .alumni-form { grid-template-columns: minmax(0, 1fr) !important; } }`}</style>
     </SectionCard>
   );
 }

@@ -128,7 +128,7 @@ export default function ProductReveal() {
       <style>{`
         @media (max-width: 800px) {
           .reveal-stats { grid-template-columns: repeat(3, 1fr) !important; }
-          .reveal-grid { grid-template-columns: 1fr !important; }
+          .reveal-grid { grid-template-columns: minmax(0, 1fr) !important; }
         }
       `}</style>
     </ProductFrame>

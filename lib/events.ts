@@ -1,6 +1,6 @@
 "use client";
 
-import { rpc } from "./api-client";
+import { ApiError, rpc } from "./api-client";
 import type { AppRole } from "./session";
 
 /* ============================================================
@@ -157,6 +157,8 @@ export async function joinEventByCode(
     return await rpc<{ ok: boolean; event?: EventRow; error?: string }>("joinEventByCode", code, profileId, role);
   } catch (e) {
     log("joinEventByCode", e);
+    // Too many wrong codes from this network: show the server's wait message.
+    if (e instanceof ApiError && e.status === 429) return { ok: false, error: e.message };
     return { ok: false, error: "Couldn't join that event. Please try again." };
   }
 }

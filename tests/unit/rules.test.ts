@@ -107,6 +107,29 @@ test("anything that isn't a GradLeap profile code is refused", () => {
   }
 });
 
+test("GradLeap's own printed links (sign-up poster, alumni invite) open too", () => {
+  assert.equal(scanTarget("https://gradleap.online/sign-up"), "/sign-up");
+  assert.equal(scanTarget("https://gradleap.online/sign-up/alumni?code=ABC234"), "/sign-up/alumni?code=ABC234");
+  assert.equal(scanTarget("https://www.gradleap.online/pricing"), "/pricing");
+  assert.equal(scanTarget("https://gradleap.online/"), "/");
+  // The student address serves sign-up at / and sign-in at /sign-in.
+  assert.equal(scanTarget("https://students.gradleap.online/"), "/students");
+  assert.equal(scanTarget("https://students.gradleap.online/sign-in"), "/students/sign-in");
+  // A link made on the page's own host (a preview or local copy) opens as well.
+  assert.equal(scanTarget("http://localhost:3000/sign-up", "localhost"), "/sign-up");
+});
+
+test("public links only open from GradLeap hosts and only for public pages", () => {
+  for (const raw of [
+    "https://evil.example/sign-up", "https://gradleap.online.evil.example/sign-up", "https://evilgradleap.online/sign-up",
+    "https://gradleap.online/dashboard", "https://gradleap.online/admin", "https://gradleap.online/api/rpc",
+    "https://gradleap.online/sign-up/admin", "https://gradleap.online//evil.example", "/sign-up",
+  ]) {
+    assert.equal(scanTarget(raw), null, raw);
+  }
+  assert.equal(scanTarget("http://localhost:3000/sign-up"), null, "another host is not trusted without `here`");
+});
+
 test("a bare id is letters, digits and dashes only", () => {
   assert.equal(isProfileId("0329c685-af7f-41eb"), true);
   assert.equal(isProfileId("../admin"), false);

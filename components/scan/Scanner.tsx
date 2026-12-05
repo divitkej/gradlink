@@ -56,10 +56,14 @@ export default function Scanner() {
   }, [viewer, eventId]);
 
   /** Opens a scanned or pasted GradLeap code. Returns false for anything else. */
+  function target(raw: string): string | null {
+    return scanTarget(raw, window.location.hostname);
+  }
+
   function open(raw: string): boolean {
-    const target = scanTarget(raw);
-    if (!target) return false;
-    router.push(target);
+    const to = target(raw);
+    if (!to) return false;
+    router.push(to);
     return true;
   }
 
@@ -104,7 +108,7 @@ export default function Scanner() {
               if (run !== runRef.current) return;
               if (codes.length) {
                 const v = codes[0].rawValue;
-                if (scanTarget(v)) { stopCamera(); open(v); return; }
+                if (target(v)) { stopCamera(); open(v); return; }
                 setCamErr(NOT_GRADLEAP);
               }
             } else if (ctx && frame++ % 2 === 0) {
@@ -115,7 +119,7 @@ export default function Scanner() {
               const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
               const code = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
               if (code && code.data) {
-                if (scanTarget(code.data)) { stopCamera(); open(code.data); return; }
+                if (target(code.data)) { stopCamera(); open(code.data); return; }
                 setCamErr(NOT_GRADLEAP);
               }
             }
@@ -192,11 +196,11 @@ export default function Scanner() {
 
   return (
     <div style={{ position: "relative", zIndex: 1, minHeight: "100svh", display: "flex", flexDirection: "column" }}>
-      <header style={{ position: "sticky", top: 0, zIndex: 10, display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", background: "rgba(10,10,10,0.7)", backdropFilter: "blur(16px)", borderBottom: "1px solid var(--border)" }}>
+      <header className="scan-head" style={{ position: "sticky", top: 0, zIndex: 10, display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", background: "rgba(10,10,10,0.7)", backdropFilter: "blur(16px)", borderBottom: "1px solid var(--border)" }}>
         <Link href={roleHome(viewer)} aria-label="Back to dashboard" style={{ display: "inline-flex", alignItems: "center", gap: 7, color: "var(--text-2)", textDecoration: "none", fontSize: 13.5 }}>
-          <LayoutDashboard size={16} /> Dashboard
+          <LayoutDashboard size={16} /> <span className="scan-head-label">Dashboard</span>
         </Link>
-        <div style={{ flex: 1, display: "flex", justifyContent: "center" }}><Logo size={20} /></div>
+        <div style={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "center" }}><Logo size={20} /></div>
         <FlagPill label={ROLE_LABEL[viewer]} tone="cyan" icon={<ScanLine size={12} />} />
       </header>
 

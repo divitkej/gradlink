@@ -38,7 +38,7 @@ const outcomePanels: StatPanel[] = [
   {
     value: "74",
     label: "Shortlisted",
-    depth: "Candidates recruiters moved into their pipeline · visible to the career centre in real time.",
+    depth: "Candidates recruiters moved into their pipeline · visible to the career centre on its dashboard.",
     sub: [
       { k: "Conversion", v: "41%" },
       { k: "Top employer", v: "Fintech firm" },
@@ -50,7 +50,7 @@ const outcomePanels: StatPanel[] = [
     depth: "Interview invitations sent through GradLeap's CRM after the fair closed · follow-ups that used to vanish.",
     sub: [
       { k: "From scans", v: "14%" },
-      { k: "Avg response", v: "1.8 days" },
+      { k: "Interviews booked", v: "19" },
     ],
   },
   {
@@ -231,7 +231,7 @@ export default function AnalyticsSection() {
       </Reveal>
 
       <style>{`
-        @media (max-width: 900px) { .analytics-grid { grid-template-columns: 1fr !important; gap: 24px !important; } }
+        @media (max-width: 900px) { .analytics-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 24px !important; } }
       `}</style>
     </Section>
   );

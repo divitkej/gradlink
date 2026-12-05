@@ -173,7 +173,7 @@ export default function PricingSection() {
         @keyframes gl-spin { to { transform: rotate(360deg); } }
         @media (prefers-reduced-motion: reduce) { .gl-spin { animation: none; } }
         .gl-link:hover { text-decoration: underline; }
-        @media (max-width: 780px) { .pricing-grid { grid-template-columns: 1fr !important; } }
+        @media (max-width: 780px) { .pricing-grid { grid-template-columns: minmax(0, 1fr) !important; } }
       `}</style>
     </section>
   );

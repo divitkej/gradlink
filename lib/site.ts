@@ -26,5 +26,5 @@ export function studentPath(path: string): string {
 export const OPERATOR = {
   name: "Divit Kejriwal",
   location: "Dubai, United Arab Emirates",
-  email: "divitkej@gmail.com",
+  email: "contact@gradleap.online",
 } as const;

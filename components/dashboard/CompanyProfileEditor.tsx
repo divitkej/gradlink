@@ -171,7 +171,7 @@ export default function CompanyProfileEditor({ session }: { session: GLSession }
           <Check size={15} color="var(--accent-2)" /> {toast}
         </div>
       )}
-      <style>{`@media (max-width: 640px) { .cp-grid { grid-template-columns: 1fr !important; } }`}</style>
+      <style>{`@media (max-width: 640px) { .cp-grid { grid-template-columns: minmax(0, 1fr) !important; } }`}</style>
     </GsapReveal>
   );
 }

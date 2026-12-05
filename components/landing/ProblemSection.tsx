@@ -172,7 +172,7 @@ export default function ProblemSection() {
       </div>
 
       <style>{`
-        @media (max-width: 900px) { .problem-grid { grid-template-columns: 1fr !important; gap: 56px !important; } }
+        @media (max-width: 900px) { .problem-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 56px !important; } }
       `}</style>
     </Section>
   );

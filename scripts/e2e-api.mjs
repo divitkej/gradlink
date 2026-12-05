@@ -352,6 +352,22 @@ try {
     const r = await s1.ok("joinEventByCode", "ZZZZZZ", ids.s1);
     expect(r.ok === false, JSON.stringify(r));
   });
+  await check("guessing codes from one network is stopped after 60 wrong tries", async () => {
+    // A made-up address of our own, so the shared local address isn't blocked
+    // for the rest of the run. Cloudflare overwrites this header in production.
+    const ip = { "cf-connecting-ip": `198.51.100.${Math.floor(Math.random() * 250) + 1}-${RUN}` };
+    const join = (code) => s1.req("/api/rpc", { body: { op: "joinEventByCode", args: [code, ids.s1] }, headers: ip });
+    for (let i = 0; i < 60; i++) {
+      const r = await join(`ZZZZZ${"ABCDEFGHJ"[i % 9]}`);
+      expect(r.status === 200 && r.data?.data?.ok === false, `try ${i + 1}: ${r.status}`);
+    }
+    const blocked = await join("ZZZZZZ");
+    expect(blocked.status === 429, `61st wrong code got ${blocked.status}`);
+    const right = await join(ev.student_code);
+    expect(right.status === 429, `a right code from the blocked network got ${right.status}`);
+    const elsewhere = await s1.ok("joinEventByCode", ev.student_code, ids.s1);
+    expect(elsewhere.ok, "another network was blocked too");
+  });
   await check("only the owner sees attendees; students and companies can't", async () => {
     const list = await college.ok("listAttendees", ev.id);
     expect(list.length === 4, `attendees ${list.length}`);

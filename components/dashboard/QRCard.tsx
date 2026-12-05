@@ -76,7 +76,7 @@ export default function QRCard({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ display: "flex", gap: 18, alignItems: "center" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 18, alignItems: "center" }}>
         <div
           ref={ref}
           style={{
@@ -97,7 +97,7 @@ export default function QRCard({
             </div>
           )}
         </div>
-        <div style={{ minWidth: 0 }}>
+        <div style={{ minWidth: 0, flex: "1 1 160px" }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 600, color: accent, marginBottom: 6 }}>
             <QrIcon size={13} /> Event QR
           </div>
@@ -108,7 +108,7 @@ export default function QRCard({
           </p>
         </div>
       </div>
-      <div style={{ display: "flex", gap: 8 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         <Button variant="primary" icon={<Download size={15} />} onClick={download}>Download</Button>
         <Button variant="secondary" icon={copied ? <Check size={15} /> : <Share2 size={15} />} onClick={share}>
           {copied ? "Link copied" : "Share"}

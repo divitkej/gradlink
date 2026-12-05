@@ -111,7 +111,7 @@ export default function PlanPicker({ onChosen }: { onChosen: () => void }) {
         .gl-spin { animation: gl-spin 0.9s linear infinite; }
         @keyframes gl-spin { to { transform: rotate(360deg); } }
         @media (prefers-reduced-motion: reduce) { .gl-spin { animation: none; } }
-        @media (max-width: 720px) { .plan-grid { grid-template-columns: 1fr !important; } }
+        @media (max-width: 720px) { .plan-grid { grid-template-columns: minmax(0, 1fr) !important; } }
       `}</style>
     </div>
   );

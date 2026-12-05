@@ -336,7 +336,7 @@ export default function AdminDashboard() {
 
       <style>{`
         @media (max-width: 1000px) { .adm-grid { grid-template-columns: repeat(2, 1fr) !important; } }
-        @media (max-width: 480px) { .adm-grid { grid-template-columns: 1fr !important; } }
+        @media (max-width: 480px) { .adm-grid { grid-template-columns: minmax(0, 1fr) !important; } }
       `}</style>
     </>,
   );

@@ -125,7 +125,7 @@ export default function RoleSelect() {
       <style>{`
         .role-card:hover { transform: translateY(-4px); border-color: var(--border-strong) !important; box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
         .gl-link:hover { text-decoration: underline; }
-        @media (max-width: 860px) { .role-grid { grid-template-columns: 1fr !important; } }
+        @media (max-width: 860px) { .role-grid { grid-template-columns: minmax(0, 1fr) !important; } }
       `}</style>
     </div>
   );

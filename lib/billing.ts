@@ -62,7 +62,7 @@ export const PLANS: Plan[] = [
       "CSV exports of students, employers & shortlists",
       "Year-over-year comparison",
       "Employer engagement league table",
-      "Priority support",
+      "Email support from the GradLeap team",
     ],
     cta: "Upgrade to Pro",
     highlight: true,

@@ -3,7 +3,7 @@ import { sha256 } from "./crypto";
 import { HttpError } from "./http";
 
 /* ============================================================
-   Per-IP rate limits for the auth endpoints.
+   Per-IP rate limits for the auth endpoints and event codes.
 
    A Cloudflare WAF rule can't be attached to a workers.dev hostname,
    and the Workers Free plan has no cron or Durable Objects, so the
@@ -28,6 +28,12 @@ export const LIMITS = {
   resetRequest: { bucket: "reset-request", max: 10, windowSeconds: 60 * 60 },
   /** Attempts at reset and email confirmation links. */
   resetToken: { bucket: "reset-token", max: 30, windowSeconds: 15 * 60 },
+  /**
+   * Event codes that match no event, or belong to another account type, from
+   * one IP. Higher than sign-in because a whole fair can share one campus
+   * Wi-Fi address and typos are common; still far too few to guess a code.
+   */
+  eventCodeFailures: { bucket: "event-code-fail", max: 60, windowSeconds: 15 * 60 },
 } satisfies Record<string, Limit>;
 
 const TOO_MANY = "Too many attempts from this network. Please wait a few minutes and try again.";

@@ -225,7 +225,7 @@ export default function EmployerCRMSection() {
           font: inherit; font-size: 12px; color: var(--text); background: none; border: none; padding: 0;
           cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
         }
-        @media (max-width: 900px) { .crm-grid { grid-template-columns: 1fr !important; gap: 24px !important; } }
+        @media (max-width: 900px) { .crm-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 24px !important; } }
       `}</style>
     </Section>
   );

@@ -140,3 +140,10 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Scanner headers: on the narrowest phones (under 360px) the back link shows
+   its icon only (it keeps its aria-label) so the role chip stays on screen. */
+@media (max-width: 359px) {
+  .scan-head { gap: 8px !important; padding: 12px !important; }
+  .scan-head-label { display: none; }
+}

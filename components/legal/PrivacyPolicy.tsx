@@ -58,9 +58,8 @@ const sections: LegalSection[] = [
         </ul>
         <p>
           We use your data because it is needed to provide the service you signed up for, to meet legal duties, or for our
-          legitimate interest in keeping GradLeap safe and working well. We do not sell your data or show ads. To see how the site
-          is used and how fast it loads, we use Cloudflare Web Analytics, which counts visits without cookies and does not track
-          you across sites or build a profile of you.
+          legitimate interest in keeping GradLeap safe and working well. We do not sell your data or show ads, and we do not use
+          an analytics service to track how you use the site.
         </p>
       </>
     ),
@@ -96,8 +95,8 @@ const sections: LegalSection[] = [
       <>
         <ul>
           <li><strong>Neon</strong> stores the GradLeap database, in Singapore.</li>
-          <li><strong>Cloudflare</strong> hosts the website, stores uploaded files and keeps request logs, on its global network. Its Web Analytics records the page you visit, the page you came from, your browser, operating system and device type, your country and how fast the page loaded. It sets no cookies, stores nothing in your browser and does not identify you.</li>
-          <li><strong>Stripe</strong> handles Placement Pro payments.</li>
+          <li><strong>Cloudflare</strong> hosts the website, stores uploaded files and keeps request logs, on its global network.</li>
+          <li><strong>Stripe</strong> will handle Placement Pro payments once online payment opens. Until then we take no card details on the site.</li>
           <li><strong>Resend</strong> sends our account emails, such as email confirmation and password reset links, from contact@gradleap.online. It receives your email address and the email itself, which can include your name.</li>
           <li><strong>Hostinger</strong> hosts our contact@gradleap.online mailbox, so it receives any email you send us.</li>
           <li>
@@ -167,7 +166,7 @@ const sections: LegalSection[] = [
         GradLeap sets one cookie, which keeps you signed in. It is needed for the site to work, so there is no cookie banner.
         Your browser’s local storage also keeps a copy of your account id, name, organisation, account type and the event you have
         open, so pages load quickly (removed when you sign out), and your checklist ticks. We do not use advertising or analytics
-        cookies: Cloudflare Web Analytics works without them.
+        cookies.
       </p>
     ),
   },
@@ -199,7 +198,7 @@ export default function PrivacyPolicy() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="11 November 2026"
+      updated="5 December 2026"
       intro={
         <p>
           This policy explains what personal data GradLeap collects, why, who can see it and the choices you have. It applies

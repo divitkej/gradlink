@@ -46,6 +46,23 @@ export default function EventManagerDashboard({ eventId }: { eventId: string }) 
     return () => { cancelled = true; };
   }, [ready, eventId]);
 
+  // The scan monitor refreshes itself every 15 seconds while the tab is open,
+  // so organisers see booth scans and check-ins arrive during the fair.
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    const tick = async () => {
+      if (document.visibilityState !== "visible") return;
+      const sc = await getScans({ eventId });
+      // getScans answers [] on a network error; scans are never removed, so a
+      // shorter list means a failed refresh and the current list stays.
+      if (!cancelled) setScans((prev) => (sc.length >= prev.length ? sc : prev));
+    };
+    const id = window.setInterval(tick, 15_000);
+    document.addEventListener("visibilitychange", tick);
+    return () => { cancelled = true; window.clearInterval(id); document.removeEventListener("visibilitychange", tick); };
+  }, [ready, eventId]);
+
   if (loading) return <LoadingBlock label="Loading live event data…" />;
 
   // Placement rate: registered students with at least one offer recorded at this event.
@@ -69,7 +86,7 @@ export default function EventManagerDashboard({ eventId }: { eventId: string }) 
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <SectionCard accent="var(--border-strong)">
         <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
-          <div>
+          <div style={{ minWidth: 0, maxWidth: "100%" }}>
             <Badge tone={event?.status === "live" ? "amber" : "cyan"} pulse={event?.status === "live"}>
               {`${event?.title ?? "Career Fair"} · ${EVENT_STATUS_LABEL[event?.status ?? "upcoming"]}`}
             </Badge>
@@ -127,7 +144,7 @@ export default function EventManagerDashboard({ eventId }: { eventId: string }) 
           <div style={{ marginTop: 14 }}><Meter value={avg} tone={scoreTone(avg)} /></div>
         </SectionCard>
 
-        <SectionCard title="Live scan monitor" hint={`${scans.length} scans`}>
+        <SectionCard title="Live scan monitor" hint={`${scans.length} ${scans.length === 1 ? "scan" : "scans"} · updates every 15s`}>
           <div id="scans" />
           {scans.length === 0 ? (
             <p style={{ fontSize: 13, color: "var(--text-muted)" }}>No scans recorded yet.</p>
@@ -209,7 +226,7 @@ export default function EventManagerDashboard({ eventId }: { eventId: string }) 
 
       <style>{`
         @media (max-width: 1000px) { .dash-stats { grid-template-columns: repeat(2,1fr) !important; } }
-        @media (max-width: 900px) { .dash-2col { grid-template-columns: 1fr !important; } }
+        @media (max-width: 900px) { .dash-2col { grid-template-columns: minmax(0, 1fr) !important; } }
       `}</style>
     </div>
   );

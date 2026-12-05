@@ -142,7 +142,7 @@ export default function HeroSection() {
 
       <style>{`
         @media (max-width: 980px) {
-          .hero-grid { grid-template-columns: 1fr !important; gap: 48px !important; }
+          .hero-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 48px !important; }
           .hero-dash-wrap { justify-content: center !important; }
           .hero-copy { text-align: center; }
           .hero-copy h1, .hero-copy p { margin-left: auto !important; margin-right: auto !important; }

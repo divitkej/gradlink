@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     const user = await currentUser(request);
     if (!user) throw new HttpError(401, "Please sign in again.");
 
-    const data = await ops[op](user, Array.isArray(body?.args) ? body.args : []);
+    const data = await ops[op](user, Array.isArray(body?.args) ? body.args : [], request);
     return json({ data });
   } catch (err) {
     return handleError(`rpc/${op || "?"}`, err);

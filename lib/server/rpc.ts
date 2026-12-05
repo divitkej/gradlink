@@ -16,6 +16,7 @@ import { CODING_SITE_LABEL } from "../scores";
 import { CredlyError, credlyBadgeId, fetchCredlyBadge, emailMatches } from "./credly";
 import { domainStatusFor } from "./college-domains";
 import { OPERATOR } from "../site";
+import { LIMITS, assertUnderLimit, recordHit } from "./rate-limit";
 
 /* ============================================================
    /api/rpc: every data operation the browser asks for, run in the
@@ -47,7 +48,7 @@ import { OPERATOR } from "../site";
    ============================================================ */
 
 type Args = unknown[];
-type Op = (user: AuthUser, args: Args) => Promise<unknown>;
+type Op = (user: AuthUser, args: Args, request: Request) => Promise<unknown>;
 
 const forbidden = () => new HttpError(403, "You don't have permission to do that.");
 
@@ -995,17 +996,23 @@ export const ops: Record<string, Op> = {
   /**
    * Join by short code. Students need the event's student code and employers
    * its employer code; organisers create events rather than join them.
-   * Idempotent — re-joining never resets check-in.
+   * Idempotent: re-joining never resets check-in. Wrong codes count toward a
+   * per-IP limit so codes can't be guessed by trying many in a row.
    */
-  async joinEventByCode(u, [code, profileId]) {
+  async joinEventByCode(u, [code, profileId], request) {
     isMe(u, profileId);
     const c = s(code).trim().toUpperCase();
     if (!c) return { ok: false, error: "Enter the event code your college gave you." };
     if (u.role === "event_manager") return { ok: false, error: "College accounts create events instead of joining them with a code." };
+    await assertUnderLimit(request, LIMITS.eventCodeFailures);
     const found = await resolveCode(c);
-    if (!found) return { ok: false, error: "No event matches that code. Check it and try again." };
+    if (!found) {
+      await recordHit(request, LIMITS.eventCodeFailures);
+      return { ok: false, error: "No event matches that code. Check it and try again." };
+    }
     const { event, role } = found;
     if (role !== u.role) {
+      await recordHit(request, LIMITS.eventCodeFailures);
       const want = u.role === "company" ? "employer" : u.role === "alumni" ? "alumni" : "student";
       const got = role === "company" ? "employer" : role;
       return { ok: false, error: `That is the ${got} code for this event. Ask the college for the ${want} code.` };

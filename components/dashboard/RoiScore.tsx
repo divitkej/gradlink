@@ -37,7 +37,7 @@ export default function RoiScore({ roi }: { roi: Roi }) {
           </div>
         ))}
       </div>
-      <style>{`@media (max-width: 640px) { .roi { grid-template-columns: 1fr !important; } }`}</style>
+      <style>{`@media (max-width: 640px) { .roi { grid-template-columns: minmax(0, 1fr) !important; } }`}</style>
     </div>
   );
 }

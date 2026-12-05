@@ -75,7 +75,7 @@ export default function Footer() {
         .footer-link:hover { color: var(--text) !important; }
         .footer-top { font: inherit; font-size: 12px; color: var(--text-muted); background: none; border: none; padding: 0; cursor: pointer; }
         @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr !important; } }
-        @media (max-width: 520px) { .footer-grid { grid-template-columns: 1fr !important; } }
+        @media (max-width: 520px) { .footer-grid { grid-template-columns: minmax(0, 1fr) !important; } }
       `}</style>
     </footer>
   );

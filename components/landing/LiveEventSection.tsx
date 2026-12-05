@@ -78,7 +78,7 @@ export default function LiveEventSection() {
             <GlassCard padding={0} style={{ overflow: "hidden" }}>
               <div style={{ padding: "14px 20px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text)" }}>Engagement Leaderboard</span>
-                <Badge tone="teal" pulse>Live</Badge>
+                <SampleDataLabel />
               </div>
               <RevealGroup stagger={0.08} delay={0.25}>
                 {leaderboard.map((s) => (
@@ -95,8 +95,9 @@ export default function LiveEventSection() {
           {/* Scan feed */}
           <Reveal delay={0.2}>
             <GlassCard padding={0} style={{ overflow: "hidden" }}>
-              <div style={{ padding: "14px 20px", borderBottom: "1px solid var(--border)" }}>
+              <div style={{ padding: "14px 20px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <span style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text)" }}>Recent Recruiter Scans</span>
+                <SampleDataLabel />
               </div>
               <RevealGroup stagger={0.08} delay={0.35}>
                 {scans.map((row, i) => (
@@ -115,7 +116,7 @@ export default function LiveEventSection() {
       </div>
 
       <style>{`
-        @media (max-width: 900px) { .live-grid { grid-template-columns: 1fr !important; gap: 24px !important; } }
+        @media (max-width: 900px) { .live-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 24px !important; } }
       `}</style>
     </Section>
   );

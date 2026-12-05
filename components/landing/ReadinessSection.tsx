@@ -30,7 +30,7 @@ function Ring({ v, label, delay }: { v: number; label: string; delay: number }) 
   const c = 2 * Math.PI * r;
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-      <svg width={80} height={80} style={{ transform: "rotate(-90deg)" }}>
+      <svg width={80} height={80} viewBox="0 0 80 80" style={{ transform: "rotate(-90deg)", maxWidth: "100%", height: "auto" }}>
         <circle cx={40} cy={40} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={7} />
         <motion.circle
           cx={40} cy={40} r={r} fill="none" stroke="var(--accent)" strokeWidth={7} strokeLinecap="round"
@@ -42,7 +42,7 @@ function Ring({ v, label, delay }: { v: number; label: string; delay: number }) 
         />
         <text x={40} y={40} transform="rotate(90 40 40)" textAnchor="middle" dominantBaseline="middle" style={{ fill: "var(--text)", fontSize: 16, fontWeight: 700, fontFamily: "var(--font-display)" }}>{v}%</text>
       </svg>
-      <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{label}</span>
+      <span style={{ fontSize: 12, color: "var(--text-muted)", textAlign: "center" }}>{label}</span>
     </div>
   );
 }
@@ -84,7 +84,7 @@ export default function ReadinessSection() {
               <div style={{ marginLeft: "auto", alignSelf: "flex-start" }}><SampleDataLabel /></div>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12, padding: "18px 12px", background: "rgba(255,255,255,0.02)", borderRadius: "var(--r-md)", marginBottom: 22 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12, padding: "18px 12px", background: "rgba(255,255,255,0.02)", borderRadius: "var(--r-md)", marginBottom: 22 }}>
               <Ring v={62} label="Career Readiness" delay={0.3} />
               <Ring v={78} label="Resume Score" delay={0.45} />
               <Ring v={84} label="Profile Complete" delay={0.6} />

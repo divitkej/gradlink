@@ -33,8 +33,8 @@ export function SectionCard({
       }}
     >
       {(title || right) && (
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginBottom: 16 }}>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap", gap: "8px 12px", marginBottom: 16 }}>
+          <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "4px 10px", minWidth: 0 }}>
             {title && (
               <h2 style={{ fontFamily: "var(--font-display)", fontSize: 16, fontWeight: 600, color: "var(--text)" }}>{title}</h2>
             )}

@@ -152,7 +152,7 @@ export default function SessionManager({ eventId, role, myId, isOwner, timezone,
         )}
       </SectionCard>
       <style>{`
-        @media (max-width: 720px) { .sm-form { grid-template-columns: 1fr !important; } }
+        @media (max-width: 720px) { .sm-form { grid-template-columns: minmax(0, 1fr) !important; } }
         @media (max-width: 640px) { .sm-row { flex-wrap: wrap; } }
       `}</style>
     </div>

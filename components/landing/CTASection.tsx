@@ -9,7 +9,7 @@ import AnimatedTextCycle from "../anim/AnimatedTextCycle";
 import { RevealGroup, RevealItem } from "../anim/primitives";
 import { SITE_URL } from "@/lib/site";
 
-const chips = ["Setup in 48 hours", "No contract lock-in", "Dedicated onboarding", "Free for students and employers"];
+const chips = ["Start free, upgrade for reports", "Works in the phone browser, no app", "Email help from the GradLeap team", "Free for students and employers"];
 
 /*
  * A real QR code for the sign-up page, so a visitor on a laptop can carry on

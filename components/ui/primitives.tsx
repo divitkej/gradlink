@@ -172,9 +172,10 @@ export function Badge({
         color: t.fg,
         background: t.bg,
         border: `1px solid ${t.bd}`,
-        borderRadius: "var(--r-full)",
+        borderRadius: "var(--r-sm)",
         padding: "3px 10px",
         whiteSpace: "nowrap",
+        maxWidth: "100%",
       }}
     >
       {pulse && (
@@ -188,7 +189,7 @@ export function Badge({
           }}
         />
       )}
-      {children}
+      <span style={{ overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{children}</span>
     </span>
   );
 }

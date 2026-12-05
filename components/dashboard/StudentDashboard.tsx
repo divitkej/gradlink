@@ -289,9 +289,9 @@ export default function StudentDashboard({ eventId }: { eventId: string }) {
         .gl-small-btn:hover:not(:disabled) { filter: brightness(1.15); }
         @media (max-width: 1000px) { .dash-companies { grid-template-columns: repeat(2, 1fr) !important; } }
         @media (max-width: 900px) { .dash-2col { grid-template-columns: minmax(0, 1fr) !important; } }
-        @media (max-width: 720px) { .dash-shortcuts { grid-template-columns: 1fr !important; } }
-        @media (max-width: 560px) { .dash-companies { grid-template-columns: 1fr !important; } }
-        @media (max-width: 420px) { .dash-stats { grid-template-columns: 1fr !important; } }
+        @media (max-width: 720px) { .dash-shortcuts { grid-template-columns: minmax(0, 1fr) !important; } }
+        @media (max-width: 560px) { .dash-companies { grid-template-columns: minmax(0, 1fr) !important; } }
+        @media (max-width: 420px) { .dash-stats { grid-template-columns: minmax(0, 1fr) !important; } }
       `}</style>
     </div>
   );

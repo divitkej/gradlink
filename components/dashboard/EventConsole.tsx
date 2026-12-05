@@ -187,7 +187,7 @@ function EventHeader({
         <StatTile label="Students" value={studentCount} accent />
         <StatTile label="Your role" value={role === "event_manager" ? "Manager" : role[0].toUpperCase() + role.slice(1)} />
       </div>
-      <style>{`@media (max-width:560px){.ec-stats{grid-template-columns:1fr !important}}`}</style>
+      <style>{`@media (max-width:560px){.ec-stats{grid-template-columns: minmax(0, 1fr) !important}}`}</style>
     </SectionCard>
   );
 }
