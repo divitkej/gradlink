@@ -19,7 +19,7 @@ Update this file in the same commit as the fix. Tick the box, set the status, an
 
 "Automated check" below means a Playwright run against a production build (`next build` + `next start`) at 1440px and 375px.
 
-## Progress: 16 / 19 done, 1 tracked, 2 need a real device or the live site
+## Progress: 17 / 21 done, 1 tracked, 2 need a real device or the live site, 1 needs the owner
 
 ## Phase 2: Navigation fixes
 
@@ -45,8 +45,13 @@ Update this file in the same commit as the fix. Tick the box, set the status, an
   `components/landing/EmployerCRMSection.tsx` · Done in "Make the Employer CRM preview filters work on sample students"
 - [ ] **Promises features that are not built.** Kept on the page by decision. Every unbuilt feature, and where it appears, is listed in `docs/checklists/features-to-build.md`.
   `components/landing/*` · Tracked
+- [ ] **Some launch claims over-promise.** Found in the go-live audit on 2026-12-05. The CTA chips "Setup in 48 hours", "No contract lock-in" (the Terms bill Placement Pro a year in advance with no refund) and "Dedicated onboarding", the plan features "Live scan monitor" and "Priority support", "real-time" in two sections, "Avg response 1.8 days" (a number the product never computes) and two unlabelled sample cards in the live event section. The wording for each, ready to approve, is in `pre-launch-audit-report.md` (Marketing accuracy). Owner decision before the copy changes.
+  `components/landing/CTASection.tsx`, `lib/billing.ts`, `components/landing/AnalyticsSection.tsx`, `SpatialShowcaseSection.tsx`, `LiveEventSection.tsx` · Partial · Phase 3
 
 ## Phase 4: SEO
+
+- [x] **Canonical URLs and /favicon.ico.** Public pages had no canonical link, and `/favicon.ico` (which browsers and crawlers ask for on their own) answered 404. Home, pricing, students, privacy, terms and every sign-in and sign-up page now set `alternates.canonical`, and `/favicon.ico` redirects to `/icon.svg`.
+  `app/**/page.tsx`, `next.config.ts` · Done in "Open only GradLeap codes in the scanner, add canonical URLs and tests, square off pill labels"
 
 - [x] **Add robots.txt and sitemap.** `app/robots.ts` (blocks dashboards, API, scan, events, reset) and `app/sitemap.ts` (9 public pages, Privacy and Terms added in "Add Privacy Policy and Terms pages"). Both use `NEXT_PUBLIC_SITE_URL`, so set it to the real domain at build time.
   `app/robots.ts`, `app/sitemap.ts`, `lib/site.ts` · Done in "Fix landing links, sample-data labels and SEO basics"
