@@ -184,9 +184,9 @@ export default function AdminDashboard() {
 
   const shell = (children: React.ReactNode) => (
     <div style={{ minHeight: "100svh", position: "relative", zIndex: 1 }}>
-      <header style={{ position: "sticky", top: 0, zIndex: 30, display: "flex", alignItems: "center", gap: 14, padding: "14px clamp(16px, 3vw, 32px)", background: "rgba(10,10,10,0.7)", backdropFilter: "blur(16px)", borderBottom: "1px solid var(--border)" }}>
+      <header style={{ position: "sticky", top: 0, zIndex: 30, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px 14px", padding: "14px clamp(16px, 3vw, 32px)", background: "rgba(10,10,10,0.7)", backdropFilter: "blur(16px)", borderBottom: "1px solid var(--border)" }}>
         <Link href="/" style={{ textDecoration: "none" }}><Logo size={20} /></Link>
-        <h1 style={{ fontFamily: "var(--font-display)", fontSize: 16, fontWeight: 600, color: "var(--text)" }}>Owner dashboard</h1>
+        <h1 style={{ fontFamily: "var(--font-display)", fontSize: 16, fontWeight: 600, color: "var(--text)", whiteSpace: "nowrap" }}>Owner dashboard</h1>
         <div style={{ flex: 1 }} />
         {data && <span style={{ fontSize: 12, color: "var(--text-muted)" }}>Updated {new Date(data.generatedAt).toLocaleTimeString("en-GB")}</span>}
         {data && (
