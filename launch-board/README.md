@@ -4,7 +4,7 @@
 
 ![Launch progress](progress.svg)
 
-**154 of 173 done (89%).** 0 in progress, 19 left. Checklists last changed 2026-12-05.
+**161 of 179 done (90%).** 0 in progress, 18 left. Checklists last changed 2026-12-05.
 
 Open the interactive version: download [`index.html`](index.html) and open it in a browser.
 
@@ -13,8 +13,8 @@ pie showData
   title Where everything stands
   "Needs the owner" : 10
   "Verify live" : 7
-  "Parked by decision" : 2
-  "Done" : 154
+  "Parked by decision" : 1
+  "Done" : 161
 ```
 
 ## By phase
@@ -24,9 +24,9 @@ pie showData
 | Phase | Status | Progress | Done | In progress | Left |
 |---|---|---|---|---|---|
 | [Phase 1: Core loop](#phase-1-core-loop) | **Done** | `████████████` 100% | 15 | 0 | 0 |
-| [Phase 2: Dead and misleading UI](#phase-2-dead-and-misleading-ui) | **Ongoing** | `██████████░░` 87% | 13 | 0 | 2 |
-| [Phase 3: Launch readiness](#phase-3-launch-readiness) | **Ongoing** | `█████████░░░` 78% | 46 | 0 | 13 |
-| [Phase 4: Polish and SEO](#phase-4-polish-and-seo) | **Done** | `████████████` 100% | 10 | 0 | 0 |
+| [Phase 2: Dead and misleading UI](#phase-2-dead-and-misleading-ui) | **Ongoing** | `███████████░` 94% | 15 | 0 | 1 |
+| [Phase 3: Launch readiness](#phase-3-launch-readiness) | **Ongoing** | `█████████░░░` 79% | 50 | 0 | 13 |
+| [Phase 4: Polish and SEO](#phase-4-polish-and-seo) | **Done** | `████████████` 100% | 11 | 0 | 0 |
 | [Phase 5: Product build-out](#phase-5-product-build-out) | **Ongoing** | `████████████` 97% | 63 | 0 | 2 |
 | [Test pass](#test-pass) | **Ongoing** | `█████████░░░` 78% | 7 | 0 | 2 |
 
@@ -60,14 +60,13 @@ Create or join an event, open it, work the checklist, edit the event, with the a
 
 Every visible button works, nothing claims what the app does not do.
 
-**Ongoing.** 13 of 15 done, 0 in progress, 2 left.
+**Ongoing.** 15 of 16 done, 0 in progress, 1 left.
 
 **Left**
 
 - [ ] College sidebar has no Messages or Profile link · Needs the owner · Audit follow-ups · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/audit-follow-ups.md?plain=1#L26)
-- [ ] Pill shapes on labels and tabs · Parked by decision · Dashboard · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/dashboard.md?plain=1#L44)
 
-<details><summary>Done (13)</summary>
+<details><summary>Done (15)</summary>
 
 - [x] Navbar logo and section links fail on /pricing
 - [x] Colleges and Analytics go to the same section
@@ -79,6 +78,8 @@ Every visible button works, nothing claims what the app does not do.
 - [x] Sidebar links to a section landed at the top of the page
 - [x] Em dashes in visible copy
 - [x] Unbranded 404 page
+- [x] Pill shapes on labels and tabs
+- [x] Overflow on 320px phones
 - [x] Several Claude sessions deploy to the same Worker
 - [x] "Start free" does nothing
 - [x] Scan history is not linked anywhere
@@ -89,25 +90,25 @@ Every visible button works, nothing claims what the app does not do.
 
 Hosting, domain, email, legal pages, honest claims and security before the public launch.
 
-**Ongoing.** 46 of 59 done, 0 in progress, 13 left.
+**Ongoing.** 50 of 63 done, 0 in progress, 13 left.
 
 **Left**
 
 - [ ] Least-privilege database role · Needs the owner · Launch · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/launch.md?plain=1#L19)
 - [ ] Test accounts in the production database · Needs the owner · Launch · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/launch.md?plain=1#L21)
-- [ ] Backups · Needs the owner · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L47)
-- [ ] Secrets · Needs the owner · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L48)
-- [ ] Revoke the exposed 21st.dev API key · Needs the owner · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L50)
+- [ ] Backups · Needs the owner · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L52)
+- [ ] Secrets · Needs the owner · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L53)
+- [ ] Revoke the exposed 21st.dev API key · Needs the owner · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L55)
 - [ ] Confirm the claim "Setup in 48 hours" · Needs the owner · Features to build · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/features-to-build.md?plain=1#L74)
 - [ ] Confirm the claim "No contract lock-in" · Needs the owner · Features to build · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/features-to-build.md?plain=1#L75)
 - [ ] Confirm the claim "Dedicated onboarding" · Needs the owner · Features to build · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/features-to-build.md?plain=1#L76)
 - [ ] Verify live · Verify live · Launch · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/launch.md?plain=1#L20)
 - [ ] Verify live: a confirm email and a reset email arrive · Verify live · Launch · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/launch.md?plain=1#L33)
-- [ ] Account verification · Verify live · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L49)
-- [ ] Verify live: QR scanner camera on a phone · Verify live · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L53)
+- [ ] Account verification · Verify live · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L54)
+- [ ] Verify live: QR scanner camera on a phone · Verify live · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L58)
 - [ ] Promises features that are not built · Parked by decision · Landing page · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/landing-page.md?plain=1#L46)
 
-<details><summary>Done (46)</summary>
+<details><summary>Done (50)</summary>
 
 - [x] Neon project and tables created
 - [x] Worker points at the owner's KV namespace
@@ -128,6 +129,7 @@ Hosting, domain, email, legal pages, honest claims and security before the publi
 - [x] Real brand names used as customers
 - [x] Mockups show unlabelled sample data
 - [x] Employer CRM mockup buttons do nothing
+- [x] Some launch claims over-promised
 - [x] Event data was readable by any signed-in account
 - [x] A replaced student code kept working on older events
 - [x] Private shortlist notes leaked
@@ -145,6 +147,9 @@ Hosting, domain, email, legal pages, honest claims and security before the publi
 - [x] No per-IP limit on the auth endpoints
 - [x] Sign-in timing revealed which emails have accounts
 - [x] Anyone could claim an unregistered owner address
+- [x] The scanner opened any QR code or pasted link
+- [x] Event codes could be guessed without limit
+- [x] The Content-Security-Policy allowed the Cloudflare Web Analytics script, which the site does not use
 - [x] Next.js had known vulnerabilities
 - [x] A 21st.dev API key was committed in `.mcp.json`
 - [x] Set `APP_URL`
@@ -162,10 +167,11 @@ Hosting, domain, email, legal pages, honest claims and security before the publi
 
 Search basics, confirmations, redirects and live updates.
 
-**Done.** 10 of 10 done, 0 in progress, 0 left.
+**Done.** 11 of 11 done, 0 in progress, 0 left.
 
-<details><summary>Done (10)</summary>
+<details><summary>Done (11)</summary>
 
+- [x] Canonical URLs and /favicon.ico
 - [x] Add robots.txt and sitemap
 - [x] No message after Stripe checkout
 - [x] Signed-in people can still open the sign-in page
@@ -266,8 +272,8 @@ Features that should work, checked once on a real device or the live site.
 
 **Left**
 
-- [ ] Opening hero on a low-end phone · Verify live · Landing page · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/landing-page.md?plain=1#L58)
-- [ ] Link preview card · Verify live · Landing page · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/landing-page.md?plain=1#L60)
+- [ ] Opening hero on a low-end phone · Verify live · Landing page · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/landing-page.md?plain=1#L63)
+- [ ] Link preview card · Verify live · Landing page · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/landing-page.md?plain=1#L65)
 
 <details><summary>Done (7)</summary>
 
@@ -286,16 +292,16 @@ Features that should work, checked once on a real device or the live site.
 | Area | Progress | Done | Left | Checklist |
 |---|---|---|---|---|
 | Launch | `█████████░░░` 76% | 13 | 4 | [launch.md](../docs/checklists/launch.md) |
-| Landing page | `██████████░░` 84% | 16 | 3 | [landing-page.md](../docs/checklists/landing-page.md) |
+| Landing page | `██████████░░` 86% | 18 | 3 | [landing-page.md](../docs/checklists/landing-page.md) |
 | Core loop | `████████████` 100% | 11 | 0 | [core-loop.md](../docs/checklists/core-loop.md) |
 | Organiser access | `███████████░` 91% | 10 | 1 | [organiser-access.md](../docs/checklists/organiser-access.md) |
-| Dashboard | `███████████░` 93% | 13 | 1 | [dashboard.md](../docs/checklists/dashboard.md) |
+| Dashboard | `████████████` 100% | 15 | 0 | [dashboard.md](../docs/checklists/dashboard.md) |
 | Audit follow-ups | `███████████░` 92% | 11 | 1 | [audit-follow-ups.md](../docs/checklists/audit-follow-ups.md) |
 | Student dashboard | `████████████` 97% | 32 | 1 | [student-dashboard.md](../docs/checklists/student-dashboard.md) |
-| Security | `██████████░░` 83% | 25 | 5 | [security.md](../docs/checklists/security.md) |
+| Security | `██████████░░` 85% | 28 | 5 | [security.md](../docs/checklists/security.md) |
 | Features to build | `████████░░░░` 70% | 7 | 3 | [features-to-build.md](../docs/checklists/features-to-build.md) |
 | Company dashboard | `████████████` 100% | 16 | 0 | [company-dashboard.md](../docs/checklists/company-dashboard.md) |
-| **All** | `███████████░` **89%** | **154** | **19** | |
+| **All** | `███████████░` **90%** | **161** | **18** | |
 
 ## In progress
 
@@ -309,9 +315,9 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 - [ ] **Test accounts in the production database** · Launch · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/launch.md?plain=1#L21)<br><sub>Checked on 2026-11-11: four of the six accounts in production are on `example.com` (one company, two colleges and one student, all created on 2026-10-06 during testing), so they… · id `launch/test-accounts-in-the-production-database`</sub>
 - [ ] **Set `ADMIN_EMAILS`, then sign up with that email straight away** · Organiser access · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/organiser-access.md?plain=1#L34)<br><sub>`npx wrangler secret put ADMIN_EMAILS` with your email. Sign-up now only accepts campus and company domains, and emails in `ADMIN_EMAILS` skip that rule, so a personal address… · id `organiser-access/set-admin-emails-then-sign-up`</sub>
 - [ ] **College sidebar has no Messages or Profile link** · Audit follow-ups · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/audit-follow-ups.md?plain=1#L26)<br><sub>Messages is now in the college sidebar ("Add Messages and Scan History to the dashboard sidebar"). Profile is left out by owner decision pending: `/dashboard/profile` has nothing… · id `audit-follow-ups/college-sidebar-has-no-messages-or`</sub>
-- [ ] **Backups** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L47)<br><sub>Confirm Neon's restore window covers at least 7 days. It cannot on the Free plan: the new `gradlink` project keeps 6 hours of history (`history_retention_seconds` 21600), which… · id `security/backups`</sub>
-- [ ] **Secrets** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L48)<br><sub>Confirm `AUTH_SECRET` is 32+ random characters and differs between local and production. Use Stripe live keys only in production. Checked on 2026-10-29: the Worker's secrets are… · id `security/secrets`</sub>
-- [ ] **Revoke the exposed 21st.dev API key** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L50)<br><sub>It sits in every commit of this public repository since the baseline, so taking it out of `.mcp.json` does not make it secret again. Owner action, by whoever holds the 21st.dev… · id `security/revoke-the-exposed-21st-dev-api`</sub>
+- [ ] **Backups** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L52)<br><sub>Confirm Neon's restore window covers at least 7 days. It cannot on the Free plan: the new `gradlink` project keeps 6 hours of history (`history_retention_seconds` 21600), which… · id `security/backups`</sub>
+- [ ] **Secrets** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L53)<br><sub>Confirm `AUTH_SECRET` is 32+ random characters and differs between local and production. Use Stripe live keys only in production. Checked on 2026-10-29: the Worker's secrets are… · id `security/secrets`</sub>
+- [ ] **Revoke the exposed 21st.dev API key** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L55)<br><sub>It sits in every commit of this public repository since the baseline, so taking it out of `.mcp.json` does not make it secret again. Owner action, by whoever holds the 21st.dev… · id `security/revoke-the-exposed-21st-dev-api`</sub>
 - [ ] **Confirm the claim "Setup in 48 hours"** · Features to build · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/features-to-build.md?plain=1#L74)<br><sub>Where: CTA section · id `features-to-build/setup-in-48-hours`</sub>
 - [ ] **Confirm the claim "No contract lock-in"** · Features to build · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/features-to-build.md?plain=1#L75)<br><sub>Where: CTA section · id `features-to-build/no-contract-lock-in`</sub>
 - [ ] **Confirm the claim "Dedicated onboarding"** · Features to build · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/features-to-build.md?plain=1#L76)<br><sub>Where: CTA section · id `features-to-build/dedicated-onboarding`</sub>
@@ -320,16 +326,15 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 
 - [ ] **Verify live** · Launch · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/launch.md?plain=1#L20)<br><sub>After the first deploy, `https://gradleap.online/api/health` answers `{"ok":true,"database":"connected"}`, the public pages return 200, and one test account signs up, signs in… · id `launch/verify-live`</sub>
 - [ ] **Verify live: a confirm email and a reset email arrive** · Launch · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/launch.md?plain=1#L33)<br><sub>A new account cannot sign in until its confirm link arrives, so a broken sender blocks every sign-up. The reset email passed on 2026-11-12 (arrived in the Gmail inbox from… · id `launch/verify-live-a-confirm-email-and`</sub>
-- [ ] **Opening hero on a low-end phone** · Landing page · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/landing-page.md?plain=1#L58)<br><sub>WebGL shader background plus canvas particle text. Now pauses when scrolled past or the tab is hidden, and renders at 1x on phones (4x fewer pixels). The test machine has no GPU… · id `landing-page/opening-hero-on-a-low-end-phone`</sub>
-- [ ] **Link preview card** · Landing page · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/landing-page.md?plain=1#L60)<br><sub>Share image regenerated with the graduation-cap logo (`app/opengraph-image.png`, source `docs/brand/opengraph-image.tsx`, in "Replace the G logo with a graduation cap");… · id `landing-page/link-preview-card`</sub>
+- [ ] **Opening hero on a low-end phone** · Landing page · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/landing-page.md?plain=1#L63)<br><sub>WebGL shader background plus canvas particle text. Now pauses when scrolled past or the tab is hidden, and renders at 1x on phones (4x fewer pixels). The test machine has no GPU… · id `landing-page/opening-hero-on-a-low-end-phone`</sub>
+- [ ] **Link preview card** · Landing page · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/landing-page.md?plain=1#L65)<br><sub>Share image regenerated with the graduation-cap logo (`app/opengraph-image.png`, source `docs/brand/opengraph-image.tsx`, in "Replace the G logo with a graduation cap");… · id `landing-page/link-preview-card`</sub>
 - [ ] **Two-account run on real phones** · Student dashboard · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/student-dashboard.md?plain=1#L93)<br><sub>Student books a full session, organiser marks attendance, student sees the passport stop and score change. Verify live · id `student-dashboard/two-account-run-on-real-phones`</sub>
-- [ ] **Account verification** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L49)<br><sub>Sign-up now refuses personal, throwaway and test addresses for every role; a college gives an example of its students' email at sign-up, and students can only sign up on that… · id `security/account-verification`</sub>
-- [ ] **Verify live: QR scanner camera on a phone** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L53)<br><sub>Open the scanner on a real phone, allow the camera, and scan an event QR code. · id `security/verify-live-qr-scanner-camera-on`</sub>
+- [ ] **Account verification** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L54)<br><sub>Sign-up now refuses personal, throwaway and test addresses for every role; a college gives an example of its students' email at sign-up, and students can only sign up on that… · id `security/account-verification`</sub>
+- [ ] **Verify live: QR scanner camera on a phone** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L58)<br><sub>Open the scanner on a real phone, allow the camera, and scan an event QR code. · id `security/verify-live-qr-scanner-camera-on`</sub>
 
-### Parked by decision (2)
+### Parked by decision (1)
 
 - [ ] **Promises features that are not built** · Landing page · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/landing-page.md?plain=1#L46)<br><sub>Kept on the page by decision. Every unbuilt feature, and where it appears, is listed in `docs/checklists/features-to-build.md`. `components/landing/*` · Tracked · id `landing-page/promises-features-that-are-not-built`</sub>
-- [ ] **Pill shapes on labels and tabs** · Dashboard · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/dashboard.md?plain=1#L44)<br><sub>Section badges on the landing page, role chips, the manual tabs and "Back to site" are fully rounded. Left as they are by decision for now. Tracked · id `dashboard/pill-shapes-on-labels-and-tabs`</sub>
 
 ## Done
 
@@ -351,7 +356,7 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 
 </details>
 
-<details><summary><b>Landing page</b>: 16 done</summary>
+<details><summary><b>Landing page</b>: 18 done</summary>
 
 - [x] Navbar logo and section links fail on /pricing <sub>Done in "Fix landing links, sample-data labels and SEO basics"</sub>
 - [x] Colleges and Analytics go to the same section <sub>Done in "Fix landing links, sample-data labels and SEO basics"</sub>
@@ -361,6 +366,8 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 - [x] Real brand names used as customers <sub>Done in "Fix landing links, sample-data labels and SEO basics"</sub>
 - [x] Mockups show unlabelled sample data <sub>Done in "Fix landing links, sample-data labels and SEO basics"</sub>
 - [x] Employer CRM mockup buttons do nothing <sub>Done in "Stop the Employer CRM mockup looking clickable"</sub>
+- [x] Some launch claims over-promised <sub>Done in "Correct launch claims, refresh the scan monitor, limit event code guessing, fix 320px layouts"</sub>
+- [x] Canonical URLs and /favicon.ico <sub>Done in "Open only GradLeap codes in the scanner, add canonical URLs and tests, square off pill labels"</sub>
 - [x] Add robots.txt and sitemap <sub>Done in "Fix landing links, sample-data labels and SEO basics"</sub>
 - [x] Smooth scroll lands anchor links correctly <sub>Done in "Fix landing links, sample-data labels and SEO basics"</sub>
 - [x] Scroll progress bar and thread
@@ -403,7 +410,7 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 
 </details>
 
-<details><summary><b>Dashboard</b>: 13 done</summary>
+<details><summary><b>Dashboard</b>: 15 done</summary>
 
 - [x] New events had no checklist <sub>Done in "Fix the problems found in the site audit"</sub>
 - [x] Join code could not be found after creating an event <sub>Done in "Fix the problems found in the site audit"</sub>
@@ -417,6 +424,8 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 - [x] Sidebar links to a section landed at the top of the page <sub>Done in "Scroll sidebar section links to their section once it has loaded"</sub>
 - [x] Em dashes in visible copy <sub>Done in "Fix the problems found in the site audit"</sub>
 - [x] Unbranded 404 page <sub>Done in "Fix the problems found in the site audit"</sub>
+- [x] Pill shapes on labels and tabs <sub>Done in "Open only GradLeap codes in the scanner, add canonical URLs and tests, square off pill labels"</sub>
+- [x] Overflow on 320px phones <sub>Done in "Correct launch claims, refresh the scan monitor, limit event code guessing, fix 320px layouts"</sub>
 - [x] Several Claude sessions deploy to the same Worker <sub>Done in "Deploy from main with GitHub Actions and add a health check"</sub>
 
 </details>
@@ -474,7 +483,7 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 
 </details>
 
-<details><summary><b>Security</b>: 25 done</summary>
+<details><summary><b>Security</b>: 28 done</summary>
 
 - [x] Event data was readable by any signed-in account <sub>Done in "Lock down the data API, uploads and response headers"</sub>
 - [x] A replaced student code kept working on older events <sub>Done in "Make a replaced join code stop working on older events"</sub>
@@ -493,6 +502,9 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 - [x] No per-IP limit on the auth endpoints <sub>Done in "Rate-limit sign-in, sign-up and password reset per IP"</sub>
 - [x] Sign-in timing revealed which emails have accounts <sub>Done in "Lock down the data API, uploads and response headers"</sub>
 - [x] Anyone could claim an unregistered owner address <sub>Done in "Stop unregistered owner addresses being claimed while email is off"</sub>
+- [x] The scanner opened any QR code or pasted link <sub>Done in "Open only GradLeap codes in the scanner, add canonical URLs and tests, square off pill labels"</sub>
+- [x] Event codes could be guessed without limit <sub>Done in "Correct launch claims, refresh the scan monitor, limit event code guessing, fix 320px layouts"</sub>
+- [x] The Content-Security-Policy allowed the Cloudflare Web Analytics script, which the site does not use <sub>Done in "Correct launch claims, refresh the scan monitor, limit event code guessing, fix 320px layouts"</sub>
 - [x] Next.js had known vulnerabilities <sub>Done in "Upgrade Next.js to 16.4.3 to close its security advisories"</sub>
 - [x] A 21st.dev API key was committed in `.mcp.json` <sub>Done in "Remove the committed 21st.dev API key from .mcp.json"</sub>
 - [x] Set `APP_URL` <sub>Done in "Move GradLink to the new owner's Neon project and Cloudflare account"</sub>
