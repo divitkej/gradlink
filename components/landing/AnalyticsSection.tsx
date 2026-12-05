@@ -213,11 +213,11 @@ export default function AnalyticsSection() {
         <div
           style={{
             display: "flex",
-            alignItems: "baseline",
-            justifyContent: "space-between",
-            gap: 16,
-            margin: "64px 0 20px",
-            flexWrap: "wrap",
+            flexDirection: "column",
+            alignItems: "center",
+            textAlign: "center",
+            gap: 12,
+            margin: "64px 0 24px",
           }}
         >
           <h3 style={{ fontSize: 22, fontWeight: 700, color: "var(--text)" }}>

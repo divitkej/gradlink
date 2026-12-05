@@ -45,7 +45,7 @@ export default function HeroSection() {
         }}
       >
         {/* Left copy */}
-        <div>
+        <div className="hero-copy">
           <motion.div custom={0} variants={fadeUp} initial="hidden" animate="show">
             <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--accent)" }}>
               <span className="pulse-dot" style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--accent)" }} />
@@ -88,6 +88,7 @@ export default function HeroSection() {
               alignItems: "baseline",
               gap: 8,
             }}
+            className="hero-cycle"
           >
             <span>GradLeap helps colleges</span>
             <AnimatedTextCycle
@@ -122,6 +123,7 @@ export default function HeroSection() {
             initial="hidden"
             animate="show"
             style={{ display: "flex", gap: 12, flexWrap: "wrap" }}
+            className="hero-ctas"
           >
             <Magnetic>
               <Button href="/sign-up" variant="primary" icon={<ArrowRight size={17} />}>
@@ -147,6 +149,9 @@ export default function HeroSection() {
         @media (max-width: 980px) {
           .hero-grid { grid-template-columns: 1fr !important; gap: 48px !important; }
           .hero-dash-wrap { justify-content: center !important; }
+          .hero-copy { text-align: center; }
+          .hero-copy h1, .hero-copy p { margin-left: auto !important; margin-right: auto !important; }
+          .hero-cycle, .hero-ctas { justify-content: center; }
         }
       `}</style>
     </section>
