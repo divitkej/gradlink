@@ -40,7 +40,12 @@ function Field({
   );
 }
 
-export default function GradLeapSignIn() {
+/**
+ * `studentOnly` is the sign-in page at /students/sign-in: its "Create an
+ * account" link goes back to the student sign-up at /students, never the
+ * role picker, and the page has no way back to the main site.
+ */
+export default function GradLeapSignIn({ studentOnly = false }: { studentOnly?: boolean }) {
   const router = useRouter();
   const { session, ready } = useSession();
   const [email, setEmail] = useState("");
@@ -115,7 +120,7 @@ export default function GradLeapSignIn() {
   }
 
   return (
-    <AuthShell>
+    <AuthShell locked={studentOnly}>
       <div
         style={{
           width: "100%", maxWidth: 420,
@@ -174,13 +179,19 @@ export default function GradLeapSignIn() {
         </form>
 
         <p style={{ fontSize: 12, lineHeight: 1.6, color: "var(--text-muted)", textAlign: "center", marginTop: 18, paddingTop: 16, borderTop: "1px solid var(--border)" }}>
-          Companies: use your <span style={{ color: "var(--text-2)" }}>company email</span>. Students: use your{" "}
-          <span style={{ color: "var(--text-2)" }}>university email</span>.
+          {studentOnly ? (
+            <>Use your <span style={{ color: "var(--text-2)" }}>university email</span>.</>
+          ) : (
+            <>
+              Companies: use your <span style={{ color: "var(--text-2)" }}>company email</span>. Students: use your{" "}
+              <span style={{ color: "var(--text-2)" }}>university email</span>.
+            </>
+          )}
         </p>
 
         <p style={{ fontSize: 13.5, color: "var(--text-2)", textAlign: "center", marginTop: 16 }}>
           New to GradLeap?{" "}
-          <CarryNextLink href="/sign-up" className="gl-link" style={{ color: "var(--accent)", fontWeight: 600, textDecoration: "none" }}>Create an account</CarryNextLink>
+          <CarryNextLink href={studentOnly ? "/students" : "/sign-up"} className="gl-link" style={{ color: "var(--accent)", fontWeight: 600, textDecoration: "none" }}>Create an account</CarryNextLink>
         </p>
 
         <style>{`

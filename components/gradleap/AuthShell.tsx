@@ -9,15 +9,21 @@ import CarryNextLink from "./CarryNextLink";
 /**
  * Shared chrome for auth pages (sign-in / sign-up): themed dot-matrix reveal
  * over the global background, branded header, centered content slot.
+ *
+ * `locked` is for the student-only pages under /students, which other sites
+ * link to: the logo is not a link and there is no back link, so nobody can
+ * reach the company or college sign-up from there.
  */
 export default function AuthShell({
   children,
   backHref = "/",
   backLabel = "Back to site",
+  locked = false,
 }: {
   children: React.ReactNode;
   backHref?: string;
   backLabel?: string;
+  locked?: boolean;
 }) {
   const BackLink = backHref === "/" ? Link : CarryNextLink;
   return (
@@ -67,11 +73,15 @@ export default function AuthShell({
           width: "100%",
         }}
       >
-        <Link href="/" aria-label="GradLeap home" style={{ textDecoration: "none" }}>
+        {locked ? (
           <Logo size={22} />
-        </Link>
+        ) : (
+          <Link href="/" aria-label="GradLeap home" style={{ textDecoration: "none" }}>
+            <Logo size={22} />
+          </Link>
+        )}
         {/* Back to sign-in or the role picker keeps ?next= (a scanned QR, /pricing). */}
-        <BackLink
+        {!locked && <BackLink
           href={backHref}
           className="gl-back"
           style={{
@@ -91,7 +101,7 @@ export default function AuthShell({
         >
           <ArrowLeft size={15} />
           {backLabel}
-        </BackLink>
+        </BackLink>}
       </header>
 
       <main

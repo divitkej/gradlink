@@ -8,6 +8,7 @@ import { renderAccountEmail } from "./email-template";
 import { LIMITS, assertUnderLimit, recordHit, takeHit } from "./rate-limit";
 import { adminAccountExists, checkSignUpEmail, collegeDomainRequest, isAdminEmail, studentDomainFromSample, type SignUpRole } from "./college-domains";
 import type { AppRole } from "../session";
+import { STUDENT_HOST } from "../site";
 
 /* ============================================================
    /api/auth/*: email + password accounts, stored in Neon.
@@ -72,9 +73,15 @@ function withCookie(body: unknown, cookie: string, status = 200): Response {
   return json(body, { status, headers: { "Set-Cookie": cookie } });
 }
 
-/** Origin for emailed links. */
+/**
+ * Origin for emailed links. Requests from the student address keep its
+ * links there, so a student who signed up on it confirms their email and
+ * resets their password on it too.
+ */
 function appBase(request: Request): string {
-  return serverEnv().APP_URL?.replace(/\/$/, "") || new URL(request.url).origin;
+  const here = new URL(request.url);
+  if (here.hostname === STUDENT_HOST) return here.origin;
+  return serverEnv().APP_URL?.replace(/\/$/, "") || here.origin;
 }
 
 /** "Hi Divit," from a full name, or "Hi," without one. */
