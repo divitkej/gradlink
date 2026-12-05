@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { ClipboardCheck, Radio, MessageSquareReply, TrendingUp } from "lucide-react";
 import { Section } from "../ui/Section";
@@ -176,16 +176,11 @@ function JourneyColumn() {
 }
 
 export default function ProductJourneySection() {
-  // Row on wide screens, a column down a left-hand line below 981px.
-  const [wide, setWide] = useState(true);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 981px)");
-    const sync = () => setWide(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-
+  // Row on wide screens, a column down a left-hand line below 981px. Both are
+  // rendered and CSS shows one, so the section has its final height from the
+  // first paint. Swapping them after load made the page grow on phones once a
+  // "/#section" link had already scrolled, landing sections below this one
+  // 334px too low.
   return (
     <Section id="journey">
       <SectionHeading
@@ -193,7 +188,16 @@ export default function ProductJourneySection() {
         title="One platform for the complete career journey."
         subtitle="GradLeap connects preparation, live engagement, follow-up, and outcome reporting in one continuous loop."
       />
-      {wide ? <JourneyRow /> : <JourneyColumn />}
+      <div className="journey-row">
+        <JourneyRow />
+      </div>
+      <div className="journey-col">
+        <JourneyColumn />
+      </div>
+      <style>{`
+        @media (max-width: 980px) { .journey-row { display: none; } }
+        @media (min-width: 981px) { .journey-col { display: none; } }
+      `}</style>
     </Section>
   );
 }
