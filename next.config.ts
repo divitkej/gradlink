@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+import { STUDENT_HOST } from "./lib/site";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -51,7 +52,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // One public address: www and the workers.dev address go to the domain.
-    return ["www.gradleap.online", "gradlink.divitkej.workers.dev"].map((host) => ({
+    const toDomain = ["www.gradleap.online", "gradlink.divitkej.workers.dev"].map((host) => ({
       // (.*) also matches the empty path, so "/" lands on the home page. With
       // :path* an empty match left ":path*" in the redirect URL.
       source: "/:path(.*)",
@@ -59,6 +60,30 @@ const nextConfig: NextConfig = {
       destination: "https://gradleap.online/:path",
       permanent: true,
     }));
+    // The student address never offers the role picker or the company and
+    // college forms, and spells its two pages / and /sign-in. Redirects run
+    // on the requested path only, so the rewrites below do not loop back here.
+    const onStudentHost = { has: [{ type: "host" as const, value: STUDENT_HOST }], permanent: false };
+    const student = [
+      { source: "/sign-up/:path(.*)", destination: "/", ...onStudentHost },
+      { source: "/sign-up", destination: "/", ...onStudentHost },
+      { source: "/students", destination: "/", ...onStudentHost },
+      { source: "/students/sign-in", destination: "/sign-in", ...onStudentHost },
+    ];
+    return [...toDomain, ...student];
+  },
+  async rewrites() {
+    // beforeFiles, so they win over the landing page and the main sign-in,
+    // which exist at the same paths.
+    const has = [{ type: "host" as const, value: STUDENT_HOST }];
+    return {
+      beforeFiles: [
+        { source: "/", destination: "/students", has },
+        { source: "/sign-in", destination: "/students/sign-in", has },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
 };
 
