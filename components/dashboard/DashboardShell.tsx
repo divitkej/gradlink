@@ -184,10 +184,16 @@ export default function DashboardShell({
   const bellCount = unread + alerts;
   const plan = usePlanRequired(session?.profileId, session?.role === "event_manager");
 
+  // Role of whoever was signed in here, so signing out (or an expired session)
+  // sends a student to the student-only sign-in, whose sign-up link never
+  // offers company or college accounts.
+  const lastRole = useRef<string | null>(null);
+
   // Auth gate + role lock: must be signed in, and can only view your own role's pages.
   useEffect(() => {
     if (!ready) return;
-    if (!session) { router.replace("/sign-in"); return; }
+    if (!session) { router.replace(lastRole.current === "student" ? "/students/sign-in" : "/sign-in"); return; }
+    lastRole.current = session.role;
     if (role && session.role !== role) { router.replace(roleHome(session.role)); }
   }, [ready, session, role, router]);
 
@@ -280,7 +286,8 @@ export default function DashboardShell({
           <div style={{ fontSize: 11, color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ROLE_LABEL[activeRole]}{displayOrg ? ` · ${displayOrg}` : ""}</div>
         </div>
         <button
-          onClick={() => { signOut(); router.replace("/sign-in"); }}
+          // Clearing the session runs the auth gate above, which picks the sign-in page.
+          onClick={signOut}
           aria-label="Sign out"
           title="Sign out"
           style={{ background: "var(--glass)", border: "1px solid var(--border)", borderRadius: "var(--r-sm)", color: "var(--text-2)", width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}

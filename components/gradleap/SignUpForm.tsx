@@ -77,7 +77,8 @@ function Field({
   );
 }
 
-export default function SignUpForm({ role, alumniCode = "" }: { role: Role; alumniCode?: string }) {
+/** `signInHref` is /students/sign-in on the student-only pages, so their Sign in link stays there. */
+export default function SignUpForm({ role, alumniCode = "", signInHref = "/sign-in" }: { role: Role; alumniCode?: string; signInHref?: string }) {
   const router = useRouter();
   const c = ROLE_CONFIG[role];
   const appRole: AppRole = role === "college" ? "event_manager" : role;
@@ -175,7 +176,7 @@ export default function SignUpForm({ role, alumniCode = "" }: { role: Role; alum
           </button>
           <p style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 18 }}>
             Already confirmed?{" "}
-            <CarryNextLink href="/sign-in" className="gl-link" style={{ color: "var(--accent)", fontWeight: 600, textDecoration: "none" }}>Sign in</CarryNextLink>
+            <CarryNextLink href={signInHref} className="gl-link" style={{ color: "var(--accent)", fontWeight: 600, textDecoration: "none" }}>Sign in</CarryNextLink>
           </p>
           <style>{`.gl-link:hover { text-decoration: underline; }`}</style>
         </div>
@@ -268,7 +269,7 @@ export default function SignUpForm({ role, alumniCode = "" }: { role: Role; alum
 
       <p style={{ fontSize: 13.5, color: "var(--text-2)", textAlign: "center", marginTop: 18 }}>
         Already have an account?{" "}
-        <CarryNextLink href="/sign-in" className="gl-link" style={{ color: "var(--accent)", fontWeight: 600, textDecoration: "none" }}>Sign in</CarryNextLink>
+        <CarryNextLink href={signInHref} className="gl-link" style={{ color: "var(--accent)", fontWeight: 600, textDecoration: "none" }}>Sign in</CarryNextLink>
       </p>
 
       <style>{`
