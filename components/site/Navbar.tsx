@@ -86,6 +86,9 @@ export default function Navbar() {
           >
             {links.map((l) => (
               <li key={l.label}>
+                {/* A plain <a> on purpose: <Link> to "/#section" from another page drops the
+                    hash and lands at the top of the home page (checked from /pricing). */}
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                 <a
                   href={l.href}
                   className="nav-link"
@@ -207,6 +210,8 @@ export default function Navbar() {
                 </button>
               </div>
               {links.map((l) => (
+                // Plain <a> for the same reason as the desktop links above.
+                // eslint-disable-next-line @next/next/no-html-link-for-pages
                 <a
                   key={l.label}
                   href={l.href}
