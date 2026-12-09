@@ -13,6 +13,9 @@
  *   npx next dev -p 3000 > /tmp/gradleap-dev.log 2>&1 &
  *   E2E_MAIL_LOG=/tmp/gradleap-dev.log npm run test:e2e
  *
+ * DATABASE_URL comes from .dev.vars only: one exported in the shell is
+ * ignored, so a shell that points at production can't send this test there.
+ *
  * In development no email is sent: the server prints each message, link
  * included, and this script reads the link from that log. ADMIN_EMAILS in
  * .dev.vars must hold owner@gltest-admin.dev. Every account it creates is on a
@@ -21,6 +24,7 @@
  * It refuses to run against anything but localhost.
  */
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { loadDevVars } from "./load-env.mjs";
 
@@ -34,7 +38,8 @@ if (!MAIL_LOG) {
   console.error("Set E2E_MAIL_LOG to the file the dev server writes its output to.");
   process.exit(1);
 }
-loadDevVars();
+// .dev.vars only: a DATABASE_URL exported in the shell (production, say) is ignored.
+loadDevVars({ override: true });
 const sql = neon(process.env.DATABASE_URL);
 
 const RUN = Date.now().toString(36);
@@ -55,6 +60,8 @@ async function check(name, fn) {
     console.log(`  FAIL  ${name}\n        ${err.message}`);
   }
 }
+/** Same hash as lib/server/crypto.ts sha256: how rate_limits stores who it counts. */
+const sha256 = (text) => createHash("sha256").update(text).digest("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 function expect(cond, msg) {
   if (!cond) throw new Error(msg);
 }
@@ -352,22 +359,6 @@ try {
     const r = await s1.ok("joinEventByCode", "ZZZZZZ", ids.s1);
     expect(r.ok === false, JSON.stringify(r));
   });
-  await check("guessing codes from one network is stopped after 60 wrong tries", async () => {
-    // A made-up address of our own, so the shared local address isn't blocked
-    // for the rest of the run. Cloudflare overwrites this header in production.
-    const ip = { "cf-connecting-ip": `198.51.100.${Math.floor(Math.random() * 250) + 1}-${RUN}` };
-    const join = (code) => s1.req("/api/rpc", { body: { op: "joinEventByCode", args: [code, ids.s1] }, headers: ip });
-    for (let i = 0; i < 60; i++) {
-      const r = await join(`ZZZZZ${"ABCDEFGHJ"[i % 9]}`);
-      expect(r.status === 200 && r.data?.data?.ok === false, `try ${i + 1}: ${r.status}`);
-    }
-    const blocked = await join("ZZZZZZ");
-    expect(blocked.status === 429, `61st wrong code got ${blocked.status}`);
-    const right = await join(ev.student_code);
-    expect(right.status === 429, `a right code from the blocked network got ${right.status}`);
-    const elsewhere = await s1.ok("joinEventByCode", ev.student_code, ids.s1);
-    expect(elsewhere.ok, "another network was blocked too");
-  });
   await check("only the owner sees attendees; students and companies can't", async () => {
     const list = await college.ok("listAttendees", ev.id);
     expect(list.length === 4, `attendees ${list.length}`);
@@ -570,6 +561,41 @@ try {
     expect(up.status === 415, `got ${up.status}`);
   });
 
+  console.log("\nEvent code limits");
+  // Last before sign-out: a student joining here would change the attendee counts checked above.
+  // Made-up addresses of our own, so the shared local address isn't blocked
+  // for the rest of the run. Cloudflare overwrites this header in production.
+  const netA = { "cf-connecting-ip": `198.51.100.1-${RUN}` };
+  const netB = { "cf-connecting-ip": `198.51.100.2-${RUN}` };
+  const joinFrom = (c, id, code, headers) => c.req("/api/rpc", { body: { op: "joinEventByCode", args: [code, id] }, headers });
+  await check("guessing codes from one account is stopped after 10 wrong tries, on any network", async () => {
+    const g = new Client("guesser");
+    const id = (await signUpAndVerify(g, { role: "student", fullName: "Gus Guesser", email: `guesser@${STUDENT_DOMAIN}`, password: PW, organization: "GL Test University" })).id;
+    for (let i = 0; i < 10; i++) {
+      const r = await joinFrom(g, id, `ZZZZZ${"ABCDEFGHJK"[i]}`, netA);
+      expect(r.status === 200 && r.data?.data?.ok === false, `try ${i + 1}: ${r.status}`);
+    }
+    const blocked = await joinFrom(g, id, "ZZZZZZ", netA);
+    expect(blocked.status === 429, `11th wrong code got ${blocked.status}`);
+    const right = await joinFrom(g, id, ev.student_code, netB);
+    expect(right.status === 429, `the same account from another network got ${right.status}`);
+    // Someone else on that network is not held up by it.
+    const other = await joinFrom(s1, ids.s1, ev.student_code, netA);
+    expect(other.status === 200 && other.data?.data?.ok, `another account on the network got ${other.status}`);
+  });
+  await check("a mistyped code followed by the right one is forgiven on the network", async () => {
+    const t = new Client("typo");
+    const id = (await signUpAndVerify(t, { role: "student", fullName: "Tia Typo", email: `typo@${STUDENT_DOMAIN}`, password: PW, organization: "GL Test University" })).id;
+    for (const code of ["ZZZZZA", "ZZZZZB", "ZZZZZC"]) await joinFrom(t, id, code, netB);
+    const hits = async () => (await sql`select coalesce(sum(hits), 0)::int as n from rate_limits
+      where bucket = 'event-code-fail' and ip_hash = ${sha256(netB["cf-connecting-ip"])}`)[0].n;
+    const before = await hits();
+    expect(before >= 3, `network counted ${before} wrong codes`);
+    const r = await joinFrom(t, id, ev.student_code, netB);
+    expect(r.status === 200 && r.data?.data?.ok, `right code ${r.status}`);
+    const after = await hits();
+    expect(after === before - 3, `network count ${before} -> ${after}, expected the 3 typos taken back`);
+  });
   console.log("\nSign-out and protected data");
   await check("signed-out and anonymous requests get 401 from the data API", async () => {
     const r = await anon.rpc("listNotifications");

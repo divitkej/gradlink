@@ -166,7 +166,7 @@ export default function OutcomeReportCard({
                   {busy ? <Loader2 size={15} className="gl-spin" /> : <TrendingUp size={15} />}
                   {busy ? "Opening checkout…" : "Upgrade to Placement Pro"}
                 </button>
-                <Link href="/pricing" style={{ fontSize: 13, fontWeight: 600, color: "var(--accent)", textDecoration: "none" }}>
+                <Link prefetch={false} href="/pricing" style={{ fontSize: 13, fontWeight: 600, color: "var(--accent)", textDecoration: "none" }}>
                   See what&apos;s included →
                 </Link>
               </div>

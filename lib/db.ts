@@ -324,6 +324,8 @@ export function getScans(filter: {
   eventId: string;
   scannerProfileId?: string;
   scannedProfileId?: string;
+  /** Only scans from about this time on, for a refresh (lib/scan-merge.ts). */
+  since?: string;
 }): Promise<ScanRow[]> {
   return safe("getScans", [], () => rpc<ScanRow[]>("getScans", filter));
 }
@@ -397,9 +399,9 @@ export function getUnreadMessagesByEvent(): Promise<UnreadByEvent[]> {
   return safe("getUnreadMessagesByEvent", [], () => rpc<UnreadByEvent[]>("getUnreadMessagesByEvent"));
 }
 
-export function getUnreadMessageCount(profileId: string): Promise<number> {
-  if (!profileId) return Promise.resolve(0);
-  return safe("getUnreadMessageCount", 0, () => rpc<number>("getUnreadMessageCount", profileId));
+/** Unread messages and unread alerts for the header badges, in one request. */
+export function getUnreadCounts(): Promise<{ messages: number; alerts: number }> {
+  return safe("getUnreadCounts", { messages: 0, alerts: 0 }, () => rpc<{ messages: number; alerts: number }>("getUnreadCounts"));
 }
 
 /**
@@ -528,10 +530,6 @@ export interface NotificationRow {
 
 export function listNotifications(): Promise<NotificationRow[]> {
   return safe("listNotifications", [], () => rpc<NotificationRow[]>("listNotifications"));
-}
-
-export function getUnreadNotificationCount(): Promise<number> {
-  return safe("getUnreadNotificationCount", 0, () => rpc<number>("getUnreadNotificationCount"));
 }
 
 export function markNotificationsRead(): Promise<number> {

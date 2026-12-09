@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Activity, ScanLine, Sparkles } from "lucide-react";
 import { SectionCard, StatTile, FlagPill, Avatar, LoadingBlock } from "./cards";
@@ -17,6 +17,7 @@ import { scanLabel,
   type EventRow, type StudentRow, type CompanyRow, type AnalyticsRow, type ScanRow, type ShortlistRow, type InterviewCounts, type OfferRow,
 } from "@/lib/db";
 import { scoreTone } from "@/lib/resume";
+import { mergeScans, newestScanTime } from "@/lib/scan-merge";
 
 export default function EventManagerDashboard({ eventId }: { eventId: string }) {
   const { session, ready } = useSession();
@@ -47,16 +48,19 @@ export default function EventManagerDashboard({ eventId }: { eventId: string }) 
   }, [ready, eventId]);
 
   // The scan monitor refreshes itself every 15 seconds while the tab is open,
-  // so organisers see booth scans and check-ins arrive during the fair.
+  // so organisers see booth scans and check-ins arrive during the fair. Each
+  // refresh downloads only the scans since the newest one shown, not the whole
+  // list again (lib/scan-merge.ts).
+  const scansRef = useRef<ScanRow[]>([]);
+  useEffect(() => { scansRef.current = scans; }, [scans]);
   useEffect(() => {
     if (!ready) return;
     let cancelled = false;
     const tick = async () => {
       if (document.visibilityState !== "visible") return;
-      const sc = await getScans({ eventId });
-      // getScans answers [] on a network error; scans are never removed, so a
-      // shorter list means a failed refresh and the current list stays.
-      if (!cancelled) setScans((prev) => (sc.length >= prev.length ? sc : prev));
+      const fresh = await getScans({ eventId, since: newestScanTime(scansRef.current) });
+      // getScans answers [] on a network error, which merges as nothing new.
+      if (!cancelled) setScans((prev) => mergeScans(prev, fresh));
     };
     const id = window.setInterval(tick, 15_000);
     document.addEventListener("visibilitychange", tick);
@@ -94,7 +98,7 @@ export default function EventManagerDashboard({ eventId }: { eventId: string }) 
             <p style={{ fontSize: 14.5, color: "var(--text-2)", maxWidth: 560 }}>Track readiness, live scans, employer activity and placement outcomes for this event.</p>
           </div>
           <div style={{ display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
-            <Link href="/scan" style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 44, padding: "0 16px", borderRadius: "var(--r-md)", fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 14, color: "#0A0A0A", background: "linear-gradient(100deg, var(--accent), var(--accent-2))", textDecoration: "none" }}><ScanLine size={16} /> Scanner</Link>
+            <Link prefetch={false} href="/scan" style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 44, padding: "0 16px", borderRadius: "var(--r-md)", fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 14, color: "#0A0A0A", background: "linear-gradient(100deg, var(--accent), var(--accent-2))", textDecoration: "none" }}><ScanLine size={16} /> Scanner</Link>
           </div>
         </div>
         <div className="dash-stats" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12, marginTop: 20 }}>
@@ -191,7 +195,7 @@ export default function EventManagerDashboard({ eventId }: { eventId: string }) 
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {needHelp.map((a) => (
-              <Link key={a.id} href={`/scan/student/${a.student_id}?eventId=${eventId}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 13px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
+              <Link prefetch={false} key={a.id} href={`/scan/student/${a.student_id}?eventId=${eventId}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 13px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
                 <Avatar name={nameOf(a.student_id)} size={34} />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text)" }}>{nameOf(a.student_id)}</span>

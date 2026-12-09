@@ -16,7 +16,7 @@ export default function ScanLayout({ viewerRole, children }: { viewerRole: AppRo
           borderBottom: "1px solid var(--border)",
         }}
       >
-        <Link href="/scan" aria-label="Back to scanner" style={{ display: "inline-flex", alignItems: "center", gap: 7, color: "var(--text-2)", textDecoration: "none", fontSize: 13.5 }}>
+        <Link prefetch={false} href="/scan" aria-label="Back to scanner" style={{ display: "inline-flex", alignItems: "center", gap: 7, color: "var(--text-2)", textDecoration: "none", fontSize: 13.5 }}>
           <ArrowLeft size={16} /> <span className="scan-head-label">Scanner</span>
         </Link>
         <div style={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "center" }}><Logo size={20} /></div>

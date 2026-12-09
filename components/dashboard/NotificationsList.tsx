@@ -40,7 +40,7 @@ export default function NotificationsList({ profileId }: { profileId: string }) 
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 760 }}>
-      <Link href="/dashboard/messages" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", background: "var(--glass)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
+      <Link prefetch={false} href="/dashboard/messages" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", background: "var(--glass)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
         <MessageSquare size={17} color="var(--accent)" />
         <span style={{ flex: 1, fontSize: 13.5, color: "var(--text)" }}>
           {unreadMessages ? `${unreadMessages} unread ${unreadMessages === 1 ? "message" : "messages"}` : "Messages"}
@@ -76,7 +76,7 @@ export default function NotificationsList({ profileId }: { profileId: string }) 
                 border: `1px solid ${n.read_at ? "var(--border)" : "var(--border-strong)"}`, borderRadius: "var(--r-sm)",
               };
               return n.href
-                ? <Link key={n.id} href={n.href} style={style}>{body}</Link>
+                ? <Link prefetch={false} key={n.id} href={n.href} style={style}>{body}</Link>
                 : <div key={n.id} style={style}>{body}</div>;
             })}
           </div>

@@ -155,14 +155,14 @@ export default function StudentSchedule({ eventId }: { eventId: string }) {
         <SectionCard title="Companies to visit" hint={`${plan.filter((p) => p.s.visited).length} of ${plan.length} visited`}>
           {plan.length === 0 ? (
             <p style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.55 }}>
-              Save companies from your <Link href="/dashboard/student#companies" style={{ color: "var(--text)" }}>matched companies</Link> and they are listed here by booth.
+              Save companies from your <Link prefetch={false} href="/dashboard/student#companies" style={{ color: "var(--text)" }}>matched companies</Link> and they are listed here by booth.
             </p>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {plan.map(({ s, c }) => (
                 <div key={s.company_id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 12px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-sm)" }}>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <Link href={`/scan/company/${s.company_id}?eventId=${eventId}`} style={{ display: "block", fontSize: 13, fontWeight: 600, color: s.visited ? "var(--text-2)" : "var(--text)", textDecoration: "none" }}>{c.company_name ?? c.company ?? c.full_name}</Link>
+                    <Link prefetch={false} href={`/scan/company/${s.company_id}?eventId=${eventId}`} style={{ display: "block", fontSize: 13, fontWeight: 600, color: s.visited ? "var(--text-2)" : "var(--text)", textDecoration: "none" }}>{c.company_name ?? c.company ?? c.full_name}</Link>
                     <span style={{ display: "block", fontSize: 11.5, color: "var(--text-muted)" }}>{c.booth_number ? `Booth ${c.booth_number}` : "Booth not set"}{s.note ? ` · ${s.note}` : ""}</span>
                   </span>
                   <span style={{ display: "inline-flex", gap: 8, alignItems: "flex-start", flexWrap: "wrap", justifyContent: "flex-end" }}>

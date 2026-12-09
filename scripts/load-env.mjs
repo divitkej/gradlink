@@ -9,12 +9,16 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-export function loadDevVars() {
+/**
+ * With `override`, .dev.vars wins over the environment: for scripts that must
+ * only ever touch the local test database, never one a shell happens to export.
+ */
+export function loadDevVars({ override = false } = {}) {
   const path = join(ROOT, ".dev.vars");
   if (!existsSync(path)) return;
   for (const line of readFileSync(path, "utf8").split(/\r?\n/)) {
     const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
-    if (!m || process.env[m[1]] !== undefined) continue;
+    if (!m || (!override && process.env[m[1]] !== undefined)) continue;
     process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, "$2");
   }
 }

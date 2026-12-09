@@ -218,7 +218,7 @@ export default function CompanyCandidates({
           <div style={{ width: 48, height: 48, borderRadius: "var(--r-lg)", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.25)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--accent-2)" }}><Users size={22} /></div>
           <div style={{ fontSize: 14.5, fontWeight: 600, color: "var(--text)" }}>No students scanned yet</div>
           <p style={{ fontSize: 13, color: "var(--text-muted)", maxWidth: 360, lineHeight: 1.55 }}>Open the scanner and scan a student&apos;s QR at your booth. They show up here with their skills, projects and résumé.</p>
-          <Link href="/scan" style={{ display: "inline-flex", alignItems: "center", gap: 7, marginTop: 4, fontSize: 13, fontWeight: 600, color: "#0A0A0A", background: "var(--accent)", padding: "9px 16px", borderRadius: "var(--r-md)", textDecoration: "none" }}><ScanLine size={15} /> Open scanner</Link>
+          <Link prefetch={false} href="/scan" style={{ display: "inline-flex", alignItems: "center", gap: 7, marginTop: 4, fontSize: 13, fontWeight: 600, color: "#0A0A0A", background: "var(--accent)", padding: "9px 16px", borderRadius: "var(--r-md)", textDecoration: "none" }}><ScanLine size={15} /> Open scanner</Link>
         </div>
       ) : shown.length === 0 ? (
         <p style={{ padding: "8px 22px 24px", fontSize: 13, color: "var(--text-muted)" }}>No candidates match these filters.</p>
@@ -245,7 +245,7 @@ export default function CompanyCandidates({
                 : inviteBy.has(id) ? <Badge tone="teal">{inviteLabel(inviteBy.get(id))}</Badge>
                 : contactedSet.has(id) ? <Badge tone="cyan">Contacted</Badge> : null}
               <Badge tone={statusTone(status) as "teal" | "cyan" | "amber" | "muted"}>{status ? STAGE_LABEL[status] : "Scanned"}</Badge>
-              <Link href={`/scan/student/${id}?eventId=${eventId}`} style={{ fontSize: 12, fontWeight: 600, color: "var(--accent)", textDecoration: "none", whiteSpace: "nowrap" }}>View →</Link>
+              <Link prefetch={false} href={`/scan/student/${id}?eventId=${eventId}`} style={{ fontSize: 12, fontWeight: 600, color: "var(--accent)", textDecoration: "none", whiteSpace: "nowrap" }}>View →</Link>
             </div>
           );
         })

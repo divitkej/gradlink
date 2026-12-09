@@ -97,7 +97,7 @@ export default function StudentDashboard({ eventId }: { eventId: string }) {
               <StatCard label="Résumé score" value={evalr.score} suffix="%" accent delay={0.1} />
               <StatCard label="Profile complete" value={rd.profile} suffix="%" delay={0.15} />
             </div>
-            <Link href="/dashboard/student/schedule" className="dash-next" style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
+            <Link prefetch={false} href="/dashboard/student/schedule" className="dash-next" style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
               <CalendarClock size={18} color="var(--accent)" />
               <span style={{ flex: 1, minWidth: 0, fontSize: 13, color: "var(--text-2)" }}>
                 {next
@@ -129,7 +129,7 @@ export default function StudentDashboard({ eventId }: { eventId: string }) {
       {(pendingInvites.length > 0 || called.length > 0) && (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }} role="region" aria-label="Needs your attention">
           {called.map((q) => (
-            <Link key={q.company_id} href="/dashboard/student/schedule" className="dash-next" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", background: "rgba(255,255,255,0.08)", border: "1px solid var(--border-strong)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
+            <Link prefetch={false} key={q.company_id} href="/dashboard/student/schedule" className="dash-next" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", background: "rgba(255,255,255,0.08)", border: "1px solid var(--border-strong)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
               <Users size={18} color="var(--accent)" />
               <span style={{ flex: 1, fontSize: 13.5, color: "var(--text)" }}>
                 <strong>It&apos;s your turn at {q.company_name}.</strong> {q.booth_number ? `Head to booth ${q.booth_number} now.` : "Head to their booth now."}
@@ -138,7 +138,7 @@ export default function StudentDashboard({ eventId }: { eventId: string }) {
             </Link>
           ))}
           {pendingInvites.map((i) => (
-            <Link key={i.id} href="/dashboard/student/applications" className="dash-next" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", background: "rgba(255,255,255,0.08)", border: "1px solid var(--border-strong)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
+            <Link prefetch={false} key={i.id} href="/dashboard/student/applications" className="dash-next" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", background: "rgba(255,255,255,0.08)", border: "1px solid var(--border-strong)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
               <CalendarCheck size={18} color="var(--accent)" />
               <span style={{ flex: 1, fontSize: 13.5, color: "var(--text)" }}>
                 <strong>{i.company_name} invited you to interview</strong> for {i.role_title}. Pick a time.
@@ -195,7 +195,7 @@ export default function StudentDashboard({ eventId }: { eventId: string }) {
                 </div>
               ))}
             </div>
-            <Link href="/dashboard/profile" style={{ display: "inline-block", marginTop: 12, fontSize: 12.5, fontWeight: 600, color: "var(--accent)", textDecoration: "none" }}>Edit career profile →</Link>
+            <Link prefetch={false} href="/dashboard/profile" style={{ display: "inline-block", marginTop: 12, fontSize: 12.5, fontWeight: 600, color: "var(--accent)", textDecoration: "none" }}>Edit career profile →</Link>
           </div>
         </SectionCard>
       </div>
@@ -217,7 +217,7 @@ export default function StudentDashboard({ eventId }: { eventId: string }) {
                 return (
                   <div key={c.id} style={{ background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-                      <Link href={`/scan/company/${id}?eventId=${eventId}`} style={{ fontFamily: "var(--font-display)", fontSize: 14.5, fontWeight: 700, color: "var(--text)", textDecoration: "none" }}>
+                      <Link prefetch={false} href={`/scan/company/${id}?eventId=${eventId}`} style={{ fontFamily: "var(--font-display)", fontSize: 14.5, fontWeight: 700, color: "var(--text)", textDecoration: "none" }}>
                         {c.company_name ?? c.company ?? c.full_name}
                       </Link>
                       {score !== null && <span style={{ fontSize: 12.5, fontWeight: 700, color: score >= 60 ? "var(--accent)" : "var(--text-2)", flexShrink: 0 }}>{score}% match</span>}
@@ -234,7 +234,7 @@ export default function StudentDashboard({ eventId }: { eventId: string }) {
                       <SmallButton onClick={() => toggleSave(id)} icon={isSaved ? <BookmarkCheck size={14} /> : <Bookmark size={14} />} tone={isSaved ? "primary" : "default"}>
                         {isSaved ? "In your plan" : "Save to plan"}
                       </SmallButton>
-                      <Link href={`/scan/company/${id}?eventId=${eventId}`} style={{ display: "inline-flex", alignItems: "center", height: 34, padding: "0 10px", fontSize: 12.5, fontWeight: 600, color: "var(--text-2)", textDecoration: "none" }}>View</Link>
+                      <Link prefetch={false} href={`/scan/company/${id}?eventId=${eventId}`} style={{ display: "inline-flex", alignItems: "center", height: 34, padding: "0 10px", fontSize: 12.5, fontWeight: 600, color: "var(--text-2)", textDecoration: "none" }}>View</Link>
                     </div>
                   </div>
                 );
@@ -263,7 +263,7 @@ export default function StudentDashboard({ eventId }: { eventId: string }) {
             <p style={{ fontSize: 13, color: "var(--text-muted)", maxWidth: 360, lineHeight: 1.55 }}>
               Show your QR at company booths. When a recruiter scans you, they appear here.
             </p>
-            <Link href="/dashboard/student#qr" style={{ display: "inline-flex", alignItems: "center", gap: 7, marginTop: 4, fontSize: 13, fontWeight: 600, color: "#0A0A0A", background: "var(--accent)", padding: "9px 16px", borderRadius: "var(--r-md)", textDecoration: "none" }}>
+            <Link prefetch={false} href="/dashboard/student#qr" style={{ display: "inline-flex", alignItems: "center", gap: 7, marginTop: 4, fontSize: 13, fontWeight: 600, color: "#0A0A0A", background: "var(--accent)", padding: "9px 16px", borderRadius: "var(--r-md)", textDecoration: "none" }}>
               <ScanLine size={15} /> Open my QR
             </Link>
           </div>
@@ -299,7 +299,7 @@ export default function StudentDashboard({ eventId }: { eventId: string }) {
 
 function Shortcut({ href, icon, title, sub }: { href: string; icon: React.ReactNode; title: string; sub: string }) {
   return (
-    <Link href={href} className="dash-shortcut" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", background: "var(--glass)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
+    <Link prefetch={false} href={href} className="dash-shortcut" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", background: "var(--glass)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
       <span style={{ width: 36, height: 36, borderRadius: "var(--r-sm)", background: "rgba(255,255,255,0.06)", border: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--accent)", flexShrink: 0 }}>{icon}</span>
       <span style={{ minWidth: 0 }}>
         <span style={{ display: "block", fontSize: 13.5, fontWeight: 600, color: "var(--text)" }}>{title}</span>
