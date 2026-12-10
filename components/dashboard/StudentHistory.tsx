@@ -34,7 +34,7 @@ export default function StudentHistory() {
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {h.events.map((e) => (
-              <Link key={e.id} href={`/events/${e.id}`} style={{ display: "block", padding: "12px 14px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
+              <Link prefetch={false} key={e.id} href={`/events/${e.id}`} style={{ display: "block", padding: "12px 14px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline" }}>
                   <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text)" }}>{e.title}</span>
                   <span style={{ fontSize: 11.5, color: "var(--text-muted)", whiteSpace: "nowrap" }}>{EVENT_STATUS_LABEL[e.status as EventStatus] ?? e.status}</span>

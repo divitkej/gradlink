@@ -5,7 +5,7 @@ import { currentUser, sessionCookie, clearedSessionCookie } from "./session";
 import { HttpError, json } from "./http";
 import { emailEnabled, sendEmail } from "./mail";
 import { renderAccountEmail } from "./email-template";
-import { LIMITS, assertUnderLimit, recordHit, takeHit } from "./rate-limit";
+import { LIMITS, assertUnderLimit, forgive, recordHit, takeHit } from "./rate-limit";
 import { adminAccountExists, checkSignUpEmail, collegeDomainRequest, isAdminEmail, studentDomainFromSample, type SignUpRole } from "./college-domains";
 import type { AppRole } from "../session";
 import { STUDENT_HOST } from "../site";
@@ -287,7 +287,11 @@ async function signIn(request: Request, body: Body): Promise<Response> {
 
   const ok = await verifyPassword(password, r.password_hash as string);
   if (!ok) {
-    await recordHit(request, LIMITS.signInFailures);
+    await Promise.all([
+      recordHit(request, LIMITS.signInFailures),
+      // Remembered so this account signing in correctly from here forgives it.
+      recordHit(request, LIMITS.signInFailuresTally, r.profile_id as string),
+    ]);
     await sql`
       update auth_credentials set
         failed_attempts = case when failed_attempts + 1 >= ${MAX_FAILED_ATTEMPTS} then 0 else failed_attempts + 1 end,
@@ -298,7 +302,13 @@ async function signIn(request: Request, body: Body): Promise<Response> {
     throw new HttpError(401, MSG.badLogin);
   }
   if ((r.failed_attempts as number) > 0 || r.locked_until) {
-    await sql`update auth_credentials set failed_attempts = 0, locked_until = null where profile_id = ${r.profile_id}`;
+    // A typo followed by the right password is not an attack: take this
+    // account's wrong passwords from this network back off the network's
+    // count, so a venue's typos never lock everyone on its Wi-Fi out.
+    await Promise.all([
+      sql`update auth_credentials set failed_attempts = 0, locked_until = null where profile_id = ${r.profile_id}`,
+      forgive(request, LIMITS.signInFailures, LIMITS.signInFailuresTally, r.profile_id as string),
+    ]);
   }
   // Checked only after a correct password, so it never reveals whether an email has an account.
   if (!r.email_verified_at && emailEnabled()) {

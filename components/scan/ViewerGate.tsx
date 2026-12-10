@@ -16,7 +16,7 @@ function SignInLink() {
   const query = useSearchParams().toString();
   const here = query ? `${pathname}?${query}` : pathname;
   return (
-    <Link href={`/sign-in?next=${encodeURIComponent(here)}`} style={SIGN_IN_STYLE}>
+    <Link prefetch={false} href={`/sign-in?next=${encodeURIComponent(here)}`} style={SIGN_IN_STYLE}>
       <LogIn size={17} /> Sign in
     </Link>
   );
@@ -28,7 +28,7 @@ function SignUpLink() {
   const query = useSearchParams().toString();
   const here = query ? `${pathname}?${query}` : pathname;
   return (
-    <Link href={`/sign-up?next=${encodeURIComponent(here)}`} style={SIGN_UP_STYLE}>
+    <Link prefetch={false} href={`/sign-up?next=${encodeURIComponent(here)}`} style={SIGN_UP_STYLE}>
       <UserPlus size={17} /> Sign up
     </Link>
   );
@@ -48,10 +48,10 @@ export default function ViewerGate({ hint }: { hint?: string }) {
       </p>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", width: "100%", maxWidth: 360 }}>
         {/* useSearchParams needs a Suspense boundary; /scan is prerendered. */}
-        <Suspense fallback={<Link href="/sign-in" style={SIGN_IN_STYLE}><LogIn size={17} /> Sign in</Link>}>
+        <Suspense fallback={<Link prefetch={false} href="/sign-in" style={SIGN_IN_STYLE}><LogIn size={17} /> Sign in</Link>}>
           <SignInLink />
         </Suspense>
-        <Suspense fallback={<Link href="/sign-up" style={SIGN_UP_STYLE}><UserPlus size={17} /> Sign up</Link>}>
+        <Suspense fallback={<Link prefetch={false} href="/sign-up" style={SIGN_UP_STYLE}><UserPlus size={17} /> Sign up</Link>}>
           <SignUpLink />
         </Suspense>
       </div>

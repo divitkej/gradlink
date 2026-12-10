@@ -37,7 +37,7 @@ export default function CompanyProfileEditor({ session }: { session: GLSession }
   const [description, setDescription] = useState("");
   const [brochureUrl, setBrochureUrl] = useState("");
 
-  function flash(t: string) { setToast(t); setTimeout(() => setToast(null), 2600); }
+  function flash(t: string) { setToast(t); setTimeout(() => setToast(null), Math.max(2600, t.length * 60)); }
 
   useEffect(() => {
     let cancelled = false;
@@ -68,13 +68,14 @@ export default function CompanyProfileEditor({ session }: { session: GLSession }
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
-    const url = await uploadPublicFile("brochures", session.profileId, file);
-    if (url) {
+    const result = await uploadPublicFile("brochures", session.profileId, file);
+    if ("url" in result) {
+      const url = result.url;
       setBrochureUrl(url);
       await updateCompanyProfile(session.profileId, { brochure_url: url });
       flash("Brochure attached");
     } else {
-      flash("Upload failed, try again");
+      flash(result.error);
     }
     setUploading(false);
     if (fileRef.current) fileRef.current.value = "";

@@ -44,7 +44,7 @@ export default function CompanyInterest({ eventId }: { eventId: string }) {
                 </span>
               </span>
               <Badge tone={r.follow_up ? "amber" : "teal"}>{r.follow_up ? "Wants a follow-up" : "Interested"}</Badge>
-              <Link href={`/scan/student/${r.student_id}?eventId=${eventId}`} style={{ fontSize: 12, fontWeight: 600, color: "var(--accent)", textDecoration: "none", whiteSpace: "nowrap" }}>View</Link>
+              <Link prefetch={false} href={`/scan/student/${r.student_id}?eventId=${eventId}`} style={{ fontSize: 12, fontWeight: 600, color: "var(--accent)", textDecoration: "none", whiteSpace: "nowrap" }}>View</Link>
             </div>
           ))}
         </div>

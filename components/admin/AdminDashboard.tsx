@@ -19,6 +19,11 @@ import { getAdminOverview, type AdminOverview, type AdminCollege, type AdminEven
    ============================================================ */
 
 const REFRESH_MS = 30_000;
+/**
+ * Uploads since 00:00 UTC that turn the tile amber. Workers KV on the Free
+ * plan refuses every upload after 1,000 in a day (lib/server/files.ts).
+ */
+const UPLOAD_WARN = 800;
 /** A live event with no scans for this long is flagged as quiet. */
 const QUIET_MINUTES = 20;
 
@@ -226,7 +231,7 @@ export default function AdminDashboard() {
 
   const { health, totals } = data;
   const now = Date.parse(data.generatedAt);
-  const healthy = health.errors1h === 0 && health.dbLatencyMs < 1500;
+  const healthy = health.errors1h === 0 && health.dbLatencyMs < 1500 && health.uploadsToday < UPLOAD_WARN;
 
   return shell(
     <>
@@ -245,12 +250,17 @@ export default function AdminDashboard() {
           </span>
         }
       >
-        <div className="adm-grid" style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12 }}>
+        <div className="adm-grid" style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 12 }}>
           <StatTile label="Database response" value={health.dbLatencyMs} suffix=" ms" />
           <StatTile label="Server errors, last hour" value={health.errors1h} tone={health.errors1h ? "var(--amber)" : undefined} />
           <StatTile label="Server errors, 24 hours" value={health.errors24h} />
           <StatTile label="Scans, last hour" value={totals.scans_1h} accent />
           <StatTile label="Messages, 24 hours" value={totals.messages_24h} />
+          <StatTile
+            label="File uploads today (Free plan: 1,000)"
+            value={health.uploadsToday}
+            tone={health.uploadsToday >= UPLOAD_WARN ? "var(--amber)" : undefined}
+          />
         </div>
       </SectionCard>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { rpc, api } from "./api-client";
+import { rpc, api, ApiError } from "./api-client";
 import type { EngagementCounts } from "./engagement";
 
 /* ============================================================
@@ -324,6 +324,8 @@ export function getScans(filter: {
   eventId: string;
   scannerProfileId?: string;
   scannedProfileId?: string;
+  /** Only scans from about this time on, for a refresh (lib/scan-merge.ts). */
+  since?: string;
 }): Promise<ScanRow[]> {
   return safe("getScans", [], () => rpc<ScanRow[]>("getScans", filter));
 }
@@ -397,9 +399,9 @@ export function getUnreadMessagesByEvent(): Promise<UnreadByEvent[]> {
   return safe("getUnreadMessagesByEvent", [], () => rpc<UnreadByEvent[]>("getUnreadMessagesByEvent"));
 }
 
-export function getUnreadMessageCount(profileId: string): Promise<number> {
-  if (!profileId) return Promise.resolve(0);
-  return safe("getUnreadMessageCount", 0, () => rpc<number>("getUnreadMessageCount", profileId));
+/** Unread messages and unread alerts for the header badges, in one request. */
+export function getUnreadCounts(): Promise<{ messages: number; alerts: number }> {
+  return safe("getUnreadCounts", { messages: 0, alerts: 0 }, () => rpc<{ messages: number; alerts: number }>("getUnreadCounts"));
 }
 
 /**
@@ -528,10 +530,6 @@ export interface NotificationRow {
 
 export function listNotifications(): Promise<NotificationRow[]> {
   return safe("listNotifications", [], () => rpc<NotificationRow[]>("listNotifications"));
-}
-
-export function getUnreadNotificationCount(): Promise<number> {
-  return safe("getUnreadNotificationCount", 0, () => rpc<number>("getUnreadNotificationCount"));
 }
 
 export function markNotificationsRead(): Promise<number> {
@@ -838,17 +836,24 @@ export function getStudentEventInsights(eventId: string): Promise<StudentInsight
  * Upload a résumé/brochure/logo to Workers KV (via /api/files) and return its
  * URL. Readable by any signed-in user.
  */
-export async function uploadPublicFile(folder: string, profileId: string, file: File): Promise<string | null> {
-  if (!profileId) return null;
+/**
+ * Stores a file and returns its URL, or why it wasn't stored: the server's own
+ * words when it refused the file (too big, wrong type, today's limit), and a
+ * general retry message when something broke.
+ */
+export async function uploadPublicFile(folder: string, profileId: string, file: File): Promise<{ url: string } | { error: string }> {
+  const retry = "Upload failed, try again";
+  if (!profileId) return { error: retry };
   try {
     const form = new FormData();
     form.set("folder", folder);
     form.set("file", file);
     const { url } = await api<{ url: string }>("/api/files", form);
-    return url;
+    return { url };
   } catch (e) {
     log("uploadPublicFile", e);
-    return null;
+    const told = e instanceof ApiError && (e.status < 500 || e.status === 503) && e.message;
+    return { error: told || retry };
   }
 }
 

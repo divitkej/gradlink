@@ -169,7 +169,7 @@ export default function Scanner() {
           <p style={{ fontSize: 13.5, color: "var(--text-muted)", lineHeight: 1.55, marginBottom: 20 }}>
             Scanning records who met whom at a specific event, so you need to be in one before the scanner opens.
           </p>
-          <Link href="/dashboard/events" style={{ display: "inline-flex", alignItems: "center", gap: 7, height: 44, padding: "0 20px", borderRadius: "var(--r-md)", fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 14, color: "#0A0A0A", background: "linear-gradient(100deg, var(--accent), var(--accent-2))", textDecoration: "none" }}>
+          <Link prefetch={false} href="/dashboard/events" style={{ display: "inline-flex", alignItems: "center", gap: 7, height: 44, padding: "0 20px", borderRadius: "var(--r-md)", fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 14, color: "#0A0A0A", background: "linear-gradient(100deg, var(--accent), var(--accent-2))", textDecoration: "none" }}>
             Go to events
           </Link>
         </div>
@@ -197,7 +197,7 @@ export default function Scanner() {
   return (
     <div style={{ position: "relative", zIndex: 1, minHeight: "100svh", display: "flex", flexDirection: "column" }}>
       <header className="scan-head" style={{ position: "sticky", top: 0, zIndex: 10, display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", background: "rgba(10,10,10,0.7)", backdropFilter: "blur(16px)", borderBottom: "1px solid var(--border)" }}>
-        <Link href={roleHome(viewer)} aria-label="Back to dashboard" style={{ display: "inline-flex", alignItems: "center", gap: 7, color: "var(--text-2)", textDecoration: "none", fontSize: 13.5 }}>
+        <Link prefetch={false} href={roleHome(viewer)} aria-label="Back to dashboard" style={{ display: "inline-flex", alignItems: "center", gap: 7, color: "var(--text-2)", textDecoration: "none", fontSize: 13.5 }}>
           <LayoutDashboard size={16} /> <span className="scan-head-label">Dashboard</span>
         </Link>
         <div style={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "center" }}><Logo size={20} /></div>

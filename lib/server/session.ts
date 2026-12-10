@@ -83,7 +83,11 @@ export function clearedSessionCookie(request: Request): string {
 /** The signed-in user for this request, or null. */
 export async function currentUser(request: Request): Promise<AuthUser | null> {
   const token = readCookie(request, SESSION_COOKIE);
-  if (!token) return null;
+  return token ? userFromSessionToken(token) : null;
+}
+
+/** The user a session cookie's value belongs to, or null. Server pages read the cookie with cookies(). */
+export async function userFromSessionToken(token: string): Promise<AuthUser | null> {
   const claims = await verifyToken<Claims>(token, secret());
   if (!claims?.sub) return null;
 

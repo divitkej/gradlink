@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CountUp, AnimatedBar, Reveal } from "@/components/anim/primitives";
+import { AnimatedBar, Reveal } from "@/components/anim/primitives";
 
 export function GlassPanel({ children, style, id }: { children: ReactNode; style?: React.CSSProperties; id?: string }) {
   return (
@@ -45,7 +45,8 @@ export function StatCard({
         }}
       >
         <div style={{ fontFamily: "var(--font-display)", fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: accent ? "var(--accent-2)" : "var(--text)" }}>
-          <CountUp to={value} suffix={suffix} />
+          {/* The real number at once: a count-up restarted from 0 whenever the value changed, showing wrong numbers. */}
+          <span style={{ fontVariantNumeric: "tabular-nums" }}>{value.toLocaleString()}{suffix}</span>
         </div>
         <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginTop: 3 }}>{label}</div>
       </div>
