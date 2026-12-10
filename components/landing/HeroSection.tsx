@@ -1,10 +1,12 @@
 "use client";
 
+import { useRef } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import AnimatedTextCycle from "../anim/AnimatedTextCycle";
 import HeroDashboard from "./HeroDashboard";
 import { Button } from "../ui/primitives";
+import { gsap, useGSAP, MOTION_OK } from "../anim/scroll";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -18,8 +20,30 @@ const fadeUp = {
 };
 
 export default function HeroSection() {
+  const section = useRef<HTMLElement>(null);
+  const dash = useRef<HTMLDivElement>(null);
+
+  // On wide screens the dashboard drifts up a little slower than the copy as
+  // the hero scrolls away, for a touch of depth. Off on phones (it sits under
+  // the copy there) and with reduced motion.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(`(min-width: 981px) and ${MOTION_OK}`, () => {
+        gsap.to(dash.current, {
+          y: -70,
+          ease: "none",
+          scrollTrigger: { trigger: section.current, start: "top top", end: "bottom top", scrub: 0.6 },
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: section }
+  );
+
   return (
     <section
+      ref={section}
       id="hero"
       style={{
         position: "relative",
@@ -134,7 +158,7 @@ export default function HeroSection() {
 
         {/* Right dashboard */}
         <div style={{ position: "relative", display: "flex", justifyContent: "flex-end" }} className="hero-dash-wrap">
-          <div style={{ position: "relative" }}>
+          <div ref={dash} style={{ position: "relative" }}>
             <HeroDashboard />
           </div>
         </div>
