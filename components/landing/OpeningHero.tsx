@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import ShaderBackground from "../ui/shader-background";
-import { useMounted } from "../anim/primitives";
 import HeroBackground from "./HeroBackground";
-import ParticleText from "../anim/ParticleText";
+import ParticleWordmark from "./ParticleWordmark";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -27,16 +26,14 @@ function DimPatch({ inset }: { inset: string }) {
 
 export default function OpeningHero() {
   const reduce = useReducedMotion();
-  const mounted = useMounted();
 
-  // Intro choreography (slower):
-  //   1. particles converge into "GradLeap"            (phase: "intro")
-  //   2. dissolve into the solid wordmark, SAME size    (phase: "solid")
-  //   3. tagline appears, then the plasma background    (after solid)
-  const [phase, setPhase] = useState<"intro" | "solid">("intro");
+  // The wordmark gathers from particles and turns solid; the plasma
+  // background fades in after that. The tagline and scroll cue show from the
+  // first frame so the screen is never empty while the word forms.
+  const section = useRef<HTMLElement>(null);
   const [bgOn, setBgOn] = useState(false);
 
-  // Word size shared by particles + solid text so the morph has no size jump.
+  // Word size follows the screen width (46px on small phones, 96px max).
   const [wordSize, setWordSize] = useState(84);
   useEffect(() => {
     const calc = () =>
@@ -49,27 +46,11 @@ export default function OpeningHero() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!mounted) return;
-    if (reduce) {
-      const id = requestAnimationFrame(() => {
-        setPhase("solid");
-        setBgOn(true);
-      });
-      return () => cancelAnimationFrame(id);
-    }
-    const tSolid = setTimeout(() => setPhase("solid"), 3600); // particles → solid
-    const tBg = setTimeout(() => setBgOn(true), 4400); // then background
-    return () => {
-      clearTimeout(tSolid);
-      clearTimeout(tBg);
-    };
-  }, [mounted, reduce]);
-
   const boxH = Math.round(wordSize * 1.5);
 
   return (
     <section
+      ref={section}
       id="top"
       style={{
         position: "relative",
@@ -132,59 +113,18 @@ export default function OpeningHero() {
           padding: "0 24px",
         }}
       >
-        {/* Wordmark: particles and solid text share wordSize → seamless dissolve */}
-        <div style={{ position: "relative", width: "min(640px, 92vw)", height: boxH, marginBottom: 30 }}>
+        {/* Wordmark: particles gather into the word, then it turns solid.
+            Hover breaks a patch into particles; drag pushes them around. */}
+        <div style={{ position: "relative", width: "min(640px, 92vw)", marginBottom: 30 }}>
           <DimPatch inset="-24px -48px" />
-          {mounted && !reduce && (
-            <motion.div
-              initial={{ opacity: 1 }}
-              animate={{ opacity: phase === "solid" ? 0 : 1 }}
-              transition={{ duration: 1.2, ease: EASE }}
-              style={{ position: "absolute", inset: 0 }}
-            >
-              <ParticleText
-                text="GradLeap"
-                fontSize={wordSize}
-                height={boxH}
-                color="#FFFFFF"
-                lerp={0.05}
-                frames={300}
-              />
-            </motion.div>
-          )}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: phase === "solid" ? 1 : 0 }}
-            transition={{ duration: 1.2, ease: EASE }}
-            style={{
-              position: "absolute",
-              inset: 0,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <span
-              style={{
-                fontFamily: "var(--font-display)",
-                fontWeight: 700,
-                fontSize: wordSize,
-                lineHeight: 1,
-                letterSpacing: "-0.02em",
-                whiteSpace: "nowrap",
-              }}
-            >
-              <span style={{ color: "var(--text)" }}>Grad</span>
-              <span className="text-gradient">Leap</span>
-            </span>
-          </motion.div>
+          <ParticleWordmark hostRef={section} fontSize={wordSize} height={boxH} onSolid={() => setBgOn(true)} />
         </div>
 
-        {/* Tagline · two lines, appears after the wordmark solidifies */}
+        {/* Tagline · two lines, readable from the first frame */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: phase === "solid" ? 1 : 0, y: phase === "solid" ? 0 : 12 }}
-          transition={{ duration: 0.9, ease: EASE, delay: reduce ? 0 : 0.55 }}
+          initial={reduce ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: EASE, delay: 0.15 }}
           style={{
             fontFamily: "var(--font-display)",
             fontSize: "clamp(16px, 2.3vw, 23px)",
@@ -210,7 +150,7 @@ export default function OpeningHero() {
         aria-label="Scroll to explore"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: reduce ? 0 : 4.8 }}
+        transition={{ duration: 0.6, delay: reduce ? 0 : 0.3 }}
         style={{
           position: "absolute",
           bottom: 32,
