@@ -8,7 +8,7 @@
  *   2. once settled, the word turns solid (real text, no gaps)
  *   3. the cursor breaks a small patch of the word back into particles
  *   4. press and drag (mouse, pen or finger) to clear the particles right
- *      under it; the rest of the word stays put and they spring back
+ *      under it; the rest of the word stays put and they glide back
  *
  * The canvas covers its section and ignores pointer events, so buttons and
  * links under it keep working. The engine listens on the section instead.
@@ -60,16 +60,19 @@ type Particle = {
 
 const GAP = 3; // px between sample points
 const DOT = 1.9; // particle size
-const SPRING = 0.055;
-const DAMPING = 0.84;
+// Spring and damping are tuned together to be close to critically damped, so a
+// particle glides home without overshooting or wobbling.
+const SPRING = 0.026;
+const DAMPING = 0.74;
+const POINTER_EASE = 0.3; // the force field follows the pointer this much per frame
 // Pointer reach is a share of the word size, so it stays local on phones too.
 const HOVER_REACH = 0.42; // hover breaks a patch about this wide (x word size)
-const HOVER_FORCE = 1.1;
+const HOVER_FORCE = 0.5;
 const DRAG_REACH = 0.3; // a finger or pressed cursor clears a smaller, firmer patch
-const DRAG_FORCE = 2.4;
-const DRAG_CARRY = 0.12; // how much the drag direction carries particles along
+const DRAG_FORCE = 1.15;
+const DRAG_CARRY = 0.06; // how much the drag direction carries particles along
 const MAX_OFFSET = 0.55; // furthest a particle can be pushed from home (x word size)
-const LOOSE_FRAMES = 8;
+const LOOSE_FRAMES = 14; // after a drag the spring eases back in over this long
 const SOLID_FADE_FRAMES = 30;
 
 // Intro flight
@@ -113,7 +116,8 @@ export function createParticleWordmark(opts: WordmarkOptions) {
   let visible = true;
   let destroyed = false;
 
-  const pointer = { x: -9999, y: -9999, px: -9999, py: -9999, inside: false, down: false, id: -1 };
+  // x, y: where the pointer is. sx, sy: the eased point the forces push from.
+  const pointer = { x: -9999, y: -9999, sx: -9999, sy: -9999, px: -9999, py: -9999, inside: false, down: false, id: -1 };
 
   function makeSprites() {
     sprites = Array.from({ length: GREY_STEPS }, (_, level) => {
@@ -264,8 +268,12 @@ export function createParticleWordmark(opts: WordmarkOptions) {
     let homeCount = 0;
 
     const hover = opts.interactive !== false && pointer.inside;
-    const dragVX = pointer.down ? pointer.x - pointer.px : 0;
-    const dragVY = pointer.down ? pointer.y - pointer.py : 0;
+    // Ease the force field toward the pointer, so a quick flick sweeps through
+    // the word smoothly instead of jumping between pointer events.
+    pointer.sx += (pointer.x - pointer.sx) * POINTER_EASE;
+    pointer.sy += (pointer.y - pointer.sy) * POINTER_EASE;
+    const dragVX = pointer.down ? pointer.sx - pointer.px : 0;
+    const dragVY = pointer.down ? pointer.sy - pointer.py : 0;
     const dragging = pointer.down && (dragVX !== 0 || dragVY !== 0);
     const radius = wordSize * (pointer.down ? DRAG_REACH : HOVER_REACH);
     const r2 = radius * radius;
@@ -289,12 +297,13 @@ export function createParticleWordmark(opts: WordmarkOptions) {
       let forced = false;
       // Pointer forces
       if (hover) {
-        const dx = p.x - pointer.x;
-        const dy = p.y - pointer.y;
+        const dx = p.x - pointer.sx;
+        const dy = p.y - pointer.sy;
         const d2 = dx * dx + dy * dy;
         if (d2 < r2) {
           const d = Math.sqrt(d2) || 1;
-          const f = 1 - d / radius;
+          // Soft edge: full strength in the middle, fading to nothing at the rim.
+          const f = smooth(1 - d / radius);
           forced = true;
           if (pointer.down) {
             // Push out from under the finger, with only a little carry in the
@@ -309,10 +318,11 @@ export function createParticleWordmark(opts: WordmarkOptions) {
         }
       }
 
-      // Spring home, weak for a while after being dragged
+      // Spring home. Right after a drag it is weak and eases back to full,
+      // so particles drift home instead of snapping back.
       let k = SPRING;
       if (p.loose > 0) {
-        k *= 0.12;
+        k *= 1 - 0.8 * smooth(p.loose / LOOSE_FRAMES);
         p.loose--;
       }
       p.vx += (p.hx - p.x) * k;
@@ -322,21 +332,20 @@ export function createParticleWordmark(opts: WordmarkOptions) {
       p.x += p.vx;
       p.y += p.vy;
 
-      // Never let a particle be swept far from its place in the word.
+      // Never let a particle be swept far from its place in the word: past
+      // the limit an extra pull eases it back rather than stopping it dead.
       const ex = p.x - p.hx;
       const ey = p.y - p.hy;
       const e2 = ex * ex + ey * ey;
       if (e2 > maxOff * maxOff) {
-        const k2 = maxOff / Math.sqrt(e2);
-        p.x = p.hx + ex * k2;
-        p.y = p.hy + ey * k2;
-        p.vx *= 0.5;
-        p.vy *= 0.5;
+        const over = 1 - maxOff / Math.sqrt(e2);
+        p.vx -= ex * over * 0.25;
+        p.vy -= ey * over * 0.25;
       }
 
       const off = Math.abs(p.hx - p.x) + Math.abs(p.hy - p.y);
       const speed = Math.abs(p.vx) + Math.abs(p.vy);
-      if (p.loose === 0 && speed < 0.06 && (off < 0.35 || (!forced && off < 1.5))) {
+      if (p.loose === 0 && speed < 0.06 && (off < 0.35 || (!forced && off < 0.8))) {
         p.x = p.hx;
         p.y = p.hy;
         p.vx = 0;
@@ -361,9 +370,10 @@ export function createParticleWordmark(opts: WordmarkOptions) {
       opts.onSolid?.();
     }
 
-    pointer.px = pointer.x;
-    pointer.py = pointer.y;
-    return moving || pointer.down;
+    pointer.px = pointer.sx;
+    pointer.py = pointer.sy;
+    const easing = Math.abs(pointer.x - pointer.sx) + Math.abs(pointer.y - pointer.sy) > 0.5;
+    return moving || pointer.down || (hover && easing);
   }
 
   /** Draw one particle that is still flying in, with perspective. */
@@ -458,14 +468,15 @@ export function createParticleWordmark(opts: WordmarkOptions) {
     if (pointer.down && e.pointerId !== pointer.id) return;
     const { x, y } = local(e);
     const was = pointer.inside;
-    if (pointer.x < -9000) {
-      pointer.px = x;
-      pointer.py = y;
-    }
     pointer.x = x;
     pointer.y = y;
     // Touch has no hover: only react while a finger is dragging.
     pointer.inside = pointer.down || (e.pointerType !== "touch" && x >= 0 && y >= 0 && x <= W && y <= H);
+    // Coming in from outside, the forces start where the pointer is.
+    if (pointer.inside && !was) {
+      pointer.sx = pointer.px = x;
+      pointer.sy = pointer.py = y;
+    }
     if (pointer.inside || was) wake();
   }
 
@@ -477,8 +488,12 @@ export function createParticleWordmark(opts: WordmarkOptions) {
     pointer.down = true;
     pointer.id = e.pointerId;
     const { x, y } = local(e);
-    pointer.x = pointer.px = x;
-    pointer.y = pointer.py = y;
+    if (!pointer.inside) {
+      pointer.sx = pointer.px = x;
+      pointer.sy = pointer.py = y;
+    }
+    pointer.x = x;
+    pointer.y = y;
     pointer.inside = true;
     wake();
   }
