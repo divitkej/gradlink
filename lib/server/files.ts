@@ -2,19 +2,25 @@ import { serverEnv, type KVLike } from "./env";
 import { db } from "./sql";
 import { HttpError } from "./http";
 import type { AuthUser } from "./session";
+import { LIMITS, assertUnderLimit, recordHit } from "./rate-limit";
 
 /* ============================================================
    Résumés, brochures and logos, stored in Workers KV.
 
    KV is part of the Workers Free plan with no extra product to enable
-   (1 GB stored, 1,000 writes/day, 100,000 reads/day), which is ample
-   for occasional uploads of files under 10 MB. Only the owner can
+   (1 GB stored, 1,000 writes a day for the whole site, resetting at
+   00:00 UTC). Workers Paid raises that to 1 million writes a month.
+   Each account may store 10 files a day (LIMITS.uploads), so nobody
+   can use up the day's writes for everyone else. Only the owner can
    upload, and keys are `{folder}/{profileId}-{timestamp}-{name}`.
    A file can be read by its owner and by people at the same event as
    the owner, except a résumé, which fellow students don't get.
    ============================================================ */
 
 const MAX_BYTES = 10 * 1024 * 1024;
+
+const UPLOADS_FULL =
+  "Uploads are full for today. Everything else on your profile still works. Please try again after 00:00 UTC.";
 
 /**
  * File types each folder accepts, by extension. The stored content type comes
@@ -72,9 +78,22 @@ export async function uploadFile(request: Request, user: AuthUser): Promise<{ ur
   if (!FOLDERS[folder].includes(ext)) {
     throw new HttpError(415, `That file type isn't supported here. Use ${FOLDERS[folder].map((e) => `.${e}`).join(", ")}.`);
   }
+  await assertUnderLimit(request, LIMITS.uploads, user.id);
   const key = `${folder}/${user.id}-${Date.now()}-${safe}`;
   const meta: FileMeta = { contentType: TYPES[ext], name: safe, owner: user.id };
-  await bucket().put(key, await file.arrayBuffer(), { metadata: meta });
+  const kv = bucket();
+  try {
+    await kv.put(key, await file.arrayBuffer(), { metadata: meta });
+  } catch (err) {
+    // On the Free plan KV refuses writes once the site has made 1,000 today.
+    if (/limit/i.test(String((err as Error)?.message ?? err))) {
+      console.error("[files] Workers KV daily write limit reached", err);
+      throw new HttpError(503, UPLOADS_FULL);
+    }
+    throw err;
+  }
+  // Counted only once stored, so the owner dashboard's total is real KV writes.
+  await recordHit(request, LIMITS.uploads, user.id);
 
   const base = serverEnv().APP_URL?.replace(/\/$/, "") || new URL(request.url).origin;
   return { url: `${base}/api/files/${key.split("/").map(encodeURIComponent).join("/")}` };

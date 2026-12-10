@@ -3,7 +3,7 @@ import { sha256 } from "./crypto";
 import { HttpError } from "./http";
 
 /* ============================================================
-   Rate limits for the auth endpoints and event codes.
+   Rate limits for the auth endpoints, event codes and file uploads.
 
    The Workers Free plan has no cron or Durable Objects, so the counters
    live in Postgres: one fixed-window row per (bucket, subject). The
@@ -30,10 +30,13 @@ export interface Limit {
   windowSeconds: number;
   /** What one counter covers: a network, an account on any network, or an account on one network. */
   scope: "ip" | "account" | "ip-account";
+  /** What the person is told when over the limit, if the general wording doesn't fit. */
+  message?: string;
 }
 
 const MINUTES_15 = 15 * 60;
 const HOUR = 60 * 60;
+const DAY = 24 * HOUR;
 
 export const LIMITS = {
   /**
@@ -74,6 +77,18 @@ export const LIMITS = {
   eventCodeFailuresAccount: { bucket: "event-code-fail-account", max: 10, windowSeconds: MINUTES_15, scope: "account" },
   /** Tally of one account's wrong codes from one network, so a later successful join can forgive them. */
   eventCodeFailuresTally: { bucket: "event-code-fail-tally", max: Infinity, windowSeconds: MINUTES_15, scope: "ip-account" },
+  /**
+   * Files one account stored today. Each upload is one Workers KV write, and
+   * the Free plan allows 1,000 a day for the whole site, so without this one
+   * account could use up everyone's uploads (or fill the 1 GB of storage with
+   * 10 MB files). 10 covers a résumé, a photo, a logo and a brochure with
+   * retries. Day windows start at 00:00 UTC, when KV's own count resets, so
+   * the sum over all accounts is today's KV upload writes (see uploadsToday).
+   */
+  uploads: {
+    bucket: "upload-account", max: 10, windowSeconds: DAY, scope: "account",
+    message: "You've uploaded 10 files today, the daily limit. Your profile keeps the files already uploaded. Please try again after 00:00 UTC.",
+  },
 } satisfies Record<string, Limit>;
 
 const TOO_MANY_NETWORK = "Too many attempts from this network. Please wait a few minutes and try again.";
@@ -105,7 +120,7 @@ async function keyFor(request: Request, limit: Limit, account?: string) {
 }
 
 function tooMany(limit: Limit): HttpError {
-  return new HttpError(429, limit.scope === "account" ? TOO_MANY_ACCOUNT : TOO_MANY_NETWORK);
+  return new HttpError(429, limit.message ?? (limit.scope === "account" ? TOO_MANY_ACCOUNT : TOO_MANY_NETWORK));
 }
 
 /**
@@ -182,5 +197,22 @@ export async function forgive(request: Request, limit: Limit, tally: Limit, acco
     `;
   } catch (err) {
     if (!missingTable(err)) throw err;
+  }
+}
+
+/**
+ * Files stored since 00:00 UTC across every account: the Workers KV writes
+ * uploads made today. For the owner dashboard.
+ */
+export async function uploadsToday(): Promise<number> {
+  try {
+    const rows = await db()`
+      select coalesce(sum(hits), 0)::int as n from rate_limits
+      where bucket = ${LIMITS.uploads.bucket} and window_start = ${windowStartFor(LIMITS.uploads)}
+    `;
+    return (rows[0]?.n as number) ?? 0;
+  } catch (err) {
+    if (missingTable(err)) return 0;
+    throw err;
   }
 }

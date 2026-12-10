@@ -44,7 +44,7 @@ export default function StudentProfileEditor({ session }: { session: GLSession }
   const [targetRoles, setTargetRoles] = useState("");
   const [projects, setProjects] = useState<StudentProject[]>([]);
 
-  function flash(t: string) { setToast(t); setTimeout(() => setToast(null), 2600); }
+  function flash(t: string) { setToast(t); setTimeout(() => setToast(null), Math.max(2600, t.length * 60)); }
 
   useEffect(() => {
     let cancelled = false;
@@ -97,13 +97,14 @@ export default function StudentProfileEditor({ session }: { session: GLSession }
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
-    const url = await uploadPublicFile("resumes", session.profileId, file);
-    if (url) {
+    const result = await uploadPublicFile("resumes", session.profileId, file);
+    if ("url" in result) {
+      const url = result.url;
       setResumeUrl(url);
       await updateStudentProfile(session.profileId, { resume_url: url });
       flash("Résumé attached. Score updated.");
     } else {
-      flash("Upload failed, try again");
+      flash(result.error);
     }
     setUploading(false);
     if (fileRef.current) fileRef.current.value = "";

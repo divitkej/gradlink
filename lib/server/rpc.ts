@@ -16,7 +16,7 @@ import { CODING_SITE_LABEL } from "../scores";
 import { CredlyError, credlyBadgeId, fetchCredlyBadge, emailMatches } from "./credly";
 import { domainStatusFor } from "./college-domains";
 import { OPERATOR } from "../site";
-import { LIMITS, assertUnderLimit, forgive, recordHit } from "./rate-limit";
+import { LIMITS, assertUnderLimit, forgive, recordHit, uploadsToday } from "./rate-limit";
 
 /* ============================================================
    /api/rpc: every data operation the browser asks for, run in the
@@ -284,7 +284,7 @@ async function adminOverview() {
   await sql`select 1`;
   const dbLatencyMs = Date.now() - t0;
 
-  const [totals, colleges, events, errors, errorCounts] = await Promise.all([
+  const [totals, colleges, events, errors, errorCounts, uploads] = await Promise.all([
     sql`
       select
         (select count(*) from profiles where role = 'event_manager')::int as colleges,
@@ -330,11 +330,12 @@ async function adminOverview() {
              count(*) filter (where created_at > now() - interval '24 hours')::int as last_24h
       from app_errors
     `,
+    uploadsToday(),
   ]);
 
   return {
     generatedAt: new Date().toISOString(),
-    health: { dbLatencyMs, errors1h: errorCounts[0]?.last_1h ?? 0, errors24h: errorCounts[0]?.last_24h ?? 0 },
+    health: { dbLatencyMs, errors1h: errorCounts[0]?.last_1h ?? 0, errors24h: errorCounts[0]?.last_24h ?? 0, uploadsToday: uploads },
     totals: totals[0],
     colleges,
     events,

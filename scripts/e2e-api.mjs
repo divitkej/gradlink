@@ -257,6 +257,23 @@ try {
     const c = await anon.req("/api/admin/college-domains", { method: "GET" });
     expect(a.status === 404 && b.status === 404 && c.status === 404, `${a.status}/${b.status}/${c.status}`);
   });
+  await check("the /admin pages answer 404 to everyone but the owner, decided on the server", async () => {
+    const page = (c, path) => fetch(BASE + path, { headers: c.cookie ? { Cookie: c.cookie } : {}, redirect: "manual" });
+    for (const path of ["/admin", "/admin/colleges"]) {
+      const asAnon = await page(anon, path);
+      const asCollege = await page(college, path);
+      const asOwner = await page(admin, path);
+      expect(asAnon.status === 404, `${path} signed out ${asAnon.status}`);
+      expect(asCollege.status === 404, `${path} non-owner ${asCollege.status}`);
+      expect(asOwner.status === 200, `${path} owner ${asOwner.status}`);
+      // The 404 is the real not-found page, not the owner page hiding itself in the browser.
+      const html = await asCollege.text();
+      expect(!/Owner Dashboard|College approvals/.test(html), `${path} owner page sent to a non-owner`);
+    }
+    // A forged cookie is refused too.
+    const forged = await fetch(BASE + "/admin", { headers: { Cookie: "gl_session=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.forged" } });
+    expect(forged.status === 404, `forged cookie ${forged.status}`);
+  });
   await check("owner sees the overview and approves the domain", async () => {
     expect((await admin.ok("isAdmin")) === true, "isAdmin false");
     const o = await admin.ok("adminOverview");
@@ -561,6 +578,26 @@ try {
     expect(up.status === 415, `got ${up.status}`);
   });
 
+  await check("one account stores at most 10 files a day, and is told why the 11th is refused", async () => {
+    // att stored one file above; the refused HTML file never counted.
+    const upload = (i) => {
+      const form = new FormData();
+      form.append("folder", "resumes");
+      form.append("file", new Blob([`%PDF-1.4\n%${i}\n`], { type: "application/pdf" }), `cv${i}.pdf`);
+      return fetch(BASE + "/api/files", { method: "POST", headers: { Cookie: att.cookie }, body: form });
+    };
+    for (let i = 2; i <= 10; i++) {
+      const r = await upload(i);
+      expect(r.status === 200, `upload ${i} got ${r.status}`);
+    }
+    const over = await upload(11);
+    const body = await over.json();
+    expect(over.status === 429, `11th got ${over.status}`);
+    expect(/10 files today/.test(body.error ?? ""), `message: ${body.error}`);
+    const o = await admin.ok("adminOverview");
+    expect(o.health.uploadsToday >= 10, `owner dashboard shows ${o.health.uploadsToday} uploads today`);
+  });
+
   console.log("\nEvent code limits");
   // Last before sign-out: a student joining here would change the attendee counts checked above.
   // Made-up addresses of our own, so the shared local address isn't blocked
@@ -611,7 +648,9 @@ try {
     await c.auth("sign-in", { email: emails[ids.attendee], password: PW });
     const mine = (await c.ok("listSessions", ev.id)).find((x) => x.id === sess.id);
     const me = await c.ok("getStudentByProfile", attId);
-    expect(mine.my_status === "attended" && me.degree === "BE Computer Science", `${mine.my_status} ${me.degree}`);
+    // Which student attended depends on who won the booking race above; only s1 saved a degree.
+    const degree = ids.attendee === "s1" ? "BE Computer Science" : null;
+    expect(mine.my_status === "attended" && me.degree === degree, `${mine.my_status} ${me.degree} (expected ${degree})`);
   });
   await check("change password needs a recent sign-in and signs out other devices", async () => {
     const other = new Client("other-device");

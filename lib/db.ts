@@ -1,6 +1,6 @@
 "use client";
 
-import { rpc, api } from "./api-client";
+import { rpc, api, ApiError } from "./api-client";
 import type { EngagementCounts } from "./engagement";
 
 /* ============================================================
@@ -836,17 +836,24 @@ export function getStudentEventInsights(eventId: string): Promise<StudentInsight
  * Upload a résumé/brochure/logo to Workers KV (via /api/files) and return its
  * URL. Readable by any signed-in user.
  */
-export async function uploadPublicFile(folder: string, profileId: string, file: File): Promise<string | null> {
-  if (!profileId) return null;
+/**
+ * Stores a file and returns its URL, or why it wasn't stored: the server's own
+ * words when it refused the file (too big, wrong type, today's limit), and a
+ * general retry message when something broke.
+ */
+export async function uploadPublicFile(folder: string, profileId: string, file: File): Promise<{ url: string } | { error: string }> {
+  const retry = "Upload failed, try again";
+  if (!profileId) return { error: retry };
   try {
     const form = new FormData();
     form.set("folder", folder);
     form.set("file", file);
     const { url } = await api<{ url: string }>("/api/files", form);
-    return url;
+    return { url };
   } catch (e) {
     log("uploadPublicFile", e);
-    return null;
+    const told = e instanceof ApiError && (e.status < 500 || e.status === 503) && e.message;
+    return { error: told || retry };
   }
 }
 

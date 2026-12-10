@@ -63,7 +63,8 @@ export interface AdminError {
 
 export interface AdminOverview {
   generatedAt: string;
-  health: { dbLatencyMs: number; errors1h: number; errors24h: number };
+  /** uploadsToday: files stored since 00:00 UTC, each one Workers KV write (Free plan: 1,000 a day). */
+  health: { dbLatencyMs: number; errors1h: number; errors24h: number; uploadsToday: number };
   totals: AdminTotals;
   colleges: AdminCollege[];
   events: AdminEvent[];
