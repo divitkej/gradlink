@@ -77,7 +77,11 @@ export default function EventManagerDashboard({ eventId }: { eventId: string }) 
   const avg = analytics.length ? Math.round(analytics.reduce((s, a) => s + a.resume_score, 0) / analytics.length) : 0;
   const ready70 = analytics.filter((a) => a.resume_score >= 70).length;
   const needHelp = analytics.filter((a) => a.engagement_score < 40);
-  const nameOf = (pid: string | null) => students.find((s) => s.profile_id === pid)?.full_name ?? companies.find((c) => c.profile_id === pid)?.company_name ?? "Someone";
+  // A company's edited display name, else the name it signed up with (as everywhere else).
+  const nameOf = (pid: string | null, fallback = "Someone") => {
+    const c = companies.find((x) => x.profile_id === pid);
+    return students.find((x) => x.profile_id === pid)?.full_name ?? c?.company_name ?? c?.company ?? fallback;
+  };
 
   const companyEng = companies.map((c) => {
     const sc = scans.filter((s) => s.scanned_profile_id === c.profile_id && s.scanner_role === "student").length
@@ -157,7 +161,7 @@ export default function EventManagerDashboard({ eventId }: { eventId: string }) 
               {scans.slice(0, 12).map((s) => (
                 <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 12px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-sm)" }}>
                   <span style={{ fontSize: 12.5, color: "var(--text-2)" }}>
-                    {nameOf(s.scanner_profile_id)} → {nameOf(s.scanned_profile_id)}
+                    {nameOf(s.scanner_profile_id, s.scanner_role === "event_manager" ? "Your team" : "Someone")} → {nameOf(s.scanned_profile_id)}
                   </span>
                   <Badge tone={s.scanner_role === "event_manager" ? "teal" : "cyan"}>{scanLabel(s.scan_context)}</Badge>
                 </div>

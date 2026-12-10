@@ -107,56 +107,6 @@ export function RevealItem({
   );
 }
 
-/* ---------- CountUp (animates when in view) ---------- */
-export function CountUp({
-  to,
-  suffix = "",
-  prefix = "",
-  duration = 1400,
-  decimals = 0,
-}: {
-  to: number;
-  suffix?: string;
-  prefix?: string;
-  duration?: number;
-  decimals?: number;
-}) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
-  const reduce = useReducedMotion();
-  const [val, setVal] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    if (reduce) {
-      const id = requestAnimationFrame(() => setVal(to));
-      return () => cancelAnimationFrame(id);
-    }
-    let raf = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setVal(to * eased);
-      if (p < 1) raf = requestAnimationFrame(tick);
-      else setVal(to);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, to, duration, reduce]);
-
-  const display =
-    decimals > 0 ? val.toFixed(decimals) : Math.round(val).toLocaleString();
-
-  return (
-    <span ref={ref} style={{ fontVariantNumeric: "tabular-nums" }}>
-      {prefix}
-      {display}
-      {suffix}
-    </span>
-  );
-}
-
 /* ---------- Animated progress bar (fills in view) ---------- */
 export function AnimatedBar({
   value,
