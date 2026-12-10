@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { ReactLenis, useLenis } from "lenis/react";
 import { useReducedMotion } from "framer-motion";
+import { ScrollTrigger } from "./scroll";
 
 /**
  * Lenis smooth scroll (root). Disabled to native instant scroll under
@@ -22,9 +23,16 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       }}
     >
       <SectionLinks />
+      <ScrollTriggerSync />
       {children}
     </ReactLenis>
   );
+}
+
+/** Keeps ScrollTrigger in step with Lenis, so scroll-linked animations follow the smoothed position. */
+function ScrollTriggerSync() {
+  useLenis(ScrollTrigger.update);
+  return null;
 }
 
 /**

@@ -1,10 +1,12 @@
 "use client";
 
+import { useRef } from "react";
 import { Check } from "lucide-react";
 import { Section } from "../ui/Section";
 import { GlassCard, Badge } from "../ui/primitives";
 import { SectionHeading, Reveal, RevealGroup, RevealItem } from "../anim/primitives";
 import SampleDataLabel from "./SampleDataLabel";
+import { gsap, useGSAP, MOTION_OK } from "../anim/scroll";
 
 const passport = [
   { l: "Resume Workshop", t: "09:15", done: true },
@@ -30,6 +32,80 @@ const scans = [
   { s: "Ahmed Nasser", c: "Fintech firm", t: "11:34", status: "Scanned" },
 ];
 
+/*
+ * Sara's passport fills in as you scroll through it: a line runs down from
+ * stop to stop and each completed stop lights up as the line reaches it,
+ * tied to the scroll position so it reads at your pace and runs back when
+ * you scroll up. The upcoming stop stays hollow. With reduced motion it is
+ * shown filled.
+ */
+function Passport() {
+  const root = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: root.current, start: "top 75%", end: "bottom 50%", scrub: 0.6 },
+        });
+        passport.forEach((p, i) => {
+          if (!p.done) return;
+          tl.fromTo(`.pp-dot-${i}`, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(2)" })
+            .fromTo(`.pp-text-${i}`, { opacity: 0.35 }, { opacity: 1, duration: 0.4 }, "<");
+          if (i < passport.length - 1) tl.fromTo(`.pp-line-${i}`, { scaleY: 0 }, { scaleY: 1, duration: 1, ease: "none" });
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: root }
+  );
+
+  return (
+    <div ref={root} style={{ display: "flex", flexDirection: "column" }}>
+      {passport.map((p, i) => (
+        <div key={p.l} style={{ display: "flex", gap: 16 }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+            {p.done ? (
+              <div style={{ position: "relative", width: 24, height: 24, borderRadius: "50%", border: "1px solid var(--border-strong)" }}>
+                <div
+                  className={`pp-dot-${i}`}
+                  style={{ position: "absolute", inset: -1, borderRadius: "50%", background: "linear-gradient(135deg, var(--accent), var(--accent-2))", display: "flex", alignItems: "center", justifyContent: "center" }}
+                >
+                  <Check size={13} color="#0A0A0A" strokeWidth={3} />
+                </div>
+              </div>
+            ) : (
+              <div style={{ width: 24, height: 24, borderRadius: "50%", background: "var(--surface-elev)", border: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--text-muted)" }} />
+              </div>
+            )}
+            {i < passport.length - 1 && (
+              <div style={{ position: "relative", width: 2, flex: 1, minHeight: 26, background: "var(--border)" }}>
+                {p.done && (
+                  <div
+                    className={`pp-line-${i}`}
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      transformOrigin: "top center",
+                      background: passport[i + 1].done ? "var(--accent-2)" : "linear-gradient(var(--accent-2), transparent)",
+                    }}
+                  />
+                )}
+              </div>
+            )}
+          </div>
+          <div className={`pp-text-${i}`} style={{ paddingBottom: i < passport.length - 1 ? 18 : 0 }}>
+            <div style={{ fontSize: 14, fontWeight: p.done ? 600 : 400, color: p.done ? "var(--text)" : "var(--text-2)" }}>{p.l}</div>
+            <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 1 }}>{p.done ? p.t : "Upcoming"}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function LiveEventSection() {
   return (
     <Section id="live" bg="var(--bg-2)">
@@ -49,22 +125,7 @@ export default function LiveEventSection() {
               </span>
               <SampleDataLabel />
             </div>
-            <RevealGroup stagger={0.14} delay={0.2} style={{ display: "flex", flexDirection: "column" }}>
-              {passport.map((p, i) => (
-                <RevealItem key={p.l} y={10} style={{ display: "flex", gap: 16 }}>
-                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                    <div style={{ width: 24, height: 24, borderRadius: "50%", background: p.done ? "linear-gradient(135deg, var(--accent), var(--accent-2))" : "var(--surface-elev)", border: p.done ? "none" : "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      {p.done ? <Check size={13} color="#0A0A0A" strokeWidth={3} /> : <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--text-muted)" }} />}
-                    </div>
-                    {i < passport.length - 1 && <div style={{ width: 2, flex: 1, minHeight: 26, background: p.done ? "linear-gradient(var(--accent-2), var(--border))" : "var(--border)" }} />}
-                  </div>
-                  <div style={{ paddingBottom: i < passport.length - 1 ? 18 : 0 }}>
-                    <div style={{ fontSize: 14, fontWeight: p.done ? 600 : 400, color: p.done ? "var(--text)" : "var(--text-2)" }}>{p.l}</div>
-                    <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 1 }}>{p.done ? p.t : "Upcoming"}</div>
-                  </div>
-                </RevealItem>
-              ))}
-            </RevealGroup>
+            <Passport />
             <p style={{ marginTop: 22, paddingTop: 20, borderTop: "1px solid var(--border)", fontSize: 13.5, lineHeight: 1.7, color: "var(--text-2)" }}>
               A student attends a resume workshop, completes a mock interview, checks into Fintech firm, visits Consulting firm, and sends a
               follow-up. <strong style={{ color: "var(--text)" }}>GradLeap turns each action into a signal.</strong>
