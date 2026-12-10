@@ -60,7 +60,7 @@ export default function StudentReadiness({
                           {done ? (
                             <span style={{ flex: 1, color: "var(--text-2)" }}>{e.label}</span>
                           ) : (
-                            <Link href={e.href} style={{ flex: 1, color: "var(--text)", textDecoration: "underline", textDecorationColor: "var(--border-strong)", textUnderlineOffset: 3 }}>{e.label}</Link>
+                            <Link prefetch={false} href={e.href} style={{ flex: 1, color: "var(--text)", textDecoration: "underline", textDecorationColor: "var(--border-strong)", textUnderlineOffset: 3 }}>{e.label}</Link>
                           )}
                           <span style={{ color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>{Math.round(e.earned)}/{e.max}</span>
                         </div>
@@ -135,5 +135,5 @@ function ActionRow({ item }: { item: ActionItem }) {
   };
   return done || item.status === "unavailable"
     ? <div style={style}>{body}</div>
-    : <Link href={item.href} className="rd-action" style={style}>{body}</Link>;
+    : <Link prefetch={false} href={item.href} className="rd-action" style={style}>{body}</Link>;
 }

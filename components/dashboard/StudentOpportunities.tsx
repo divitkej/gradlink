@@ -93,7 +93,7 @@ export default function StudentOpportunities({ eventId }: { eventId: string }) {
               <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, color: "var(--text-2)", cursor: "pointer" }}>
                 <input type="checkbox" checked={onlyMatches} onChange={(e) => setOnlyMatches(e.target.checked)} disabled={!targetWords.size} /> Matches my target roles
               </label>
-              {!targetWords.size && <Link href="/dashboard/profile" style={{ fontSize: 12.5, color: "var(--text)" }}>Set target roles for better matches →</Link>}
+              {!targetWords.size && <Link prefetch={false} href="/dashboard/profile" style={{ fontSize: 12.5, color: "var(--text)" }}>Set target roles for better matches →</Link>}
             </div>
           </div>
           {error && <p role="alert" style={{ fontSize: 12.5, color: "var(--danger)", marginBottom: 10 }}>{error}</p>}
@@ -114,9 +114,9 @@ export default function StudentOpportunities({ eventId }: { eventId: string }) {
                     </div>
                     {r.skills.length > 0 && <div style={{ fontSize: 12, color: "var(--text-2)", marginTop: 3 }}>They want: {r.skills.slice(0, 3).join(", ")}</div>}
                   </div>
-                  <Link href={`/scan/company/${r.companyId}?eventId=${eventId}`} style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text-2)", textDecoration: "none" }}>Company</Link>
+                  <Link prefetch={false} href={`/scan/company/${r.companyId}?eventId=${eventId}`} style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text-2)", textDecoration: "none" }}>Company</Link>
                   {r.isTracked
-                    ? <Link href="/dashboard/student/applications" style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12.5, fontWeight: 600, color: "var(--accent)", textDecoration: "none", whiteSpace: "nowrap" }}><Check size={13} /> Tracking</Link>
+                    ? <Link prefetch={false} href="/dashboard/student/applications" style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12.5, fontWeight: 600, color: "var(--accent)", textDecoration: "none", whiteSpace: "nowrap" }}><Check size={13} /> Tracking</Link>
                     : <SmallButton tone="primary" disabled={busy === r.key} onClick={() => track(r)}>{busy === r.key ? "Adding…" : "I applied"}</SmallButton>}
                 </div>
               ))}

@@ -30,7 +30,7 @@ Every change, on every branch, must leave the repo in this shape. If a change ne
 | `lib/` | Client-side data access (`lib/db.ts`), auth (`lib/auth.ts`), utilities |
 | `lib/server/` | Server-only code for the API routes (auth, rpc, SQL, files, mail, rate limits, sign-up email rules) |
 | `db/` | Postgres schema (`db/schema.sql`) |
-| `scripts/` | Project scripts run through `npm run` (`e2e-api.mjs` is the end-to-end API test, `npm run test:e2e`, localhost and a test database only) |
+| `scripts/` | Project scripts run through `npm run` (`e2e-api.mjs` is the end-to-end API test, `npm run test:e2e`; `load-test.mjs` is the event-day load and security test, `npm run test:load`; both localhost and a test database from `.dev.vars` only) |
 | `tests/unit/` | Unit tests for plain logic, run with `npm test` (Node's built-in test runner, no extra dependency) |
 | `docs/checklists/` | Live launch checklists, one file per area |
 | `docs/brand/` | Sources for the share images and icons in `app/` |
@@ -55,3 +55,11 @@ Rules:
 - `docs/checklists/<area>.md` tracks what is left before launch. Fixing an item ticks it in the same commit, naming that commit by its title (a hash is not known until after committing).
 - Keep file paths in checklists current when files move.
 - No em dashes in docs or visible copy.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

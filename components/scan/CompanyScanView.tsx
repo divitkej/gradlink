@@ -271,7 +271,7 @@ function StudentView({
             </a>
           )}
         </div>
-        <textarea value={msg} onChange={(e) => setMsg(e.target.value)} rows={3} placeholder={`Message ${company.company_name ?? "the company"}…`}
+        <textarea value={msg} onChange={(e) => setMsg(e.target.value)} rows={3} placeholder={`Message ${company.company_name ?? company.company ?? "the company"}…`}
           style={{ width: "100%", resize: "vertical", fontSize: 13.5, color: "var(--text)", background: "rgba(255,255,255,0.04)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", padding: "10px 12px", outline: "none", fontFamily: "var(--font-body)" }} />
         <div style={{ marginTop: 8 }}><Button variant="primary" onClick={onSend} icon={<Send size={14} />}>Send message</Button></div>
       </SectionCard>

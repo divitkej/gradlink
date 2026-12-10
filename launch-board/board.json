@@ -1,17 +1,17 @@
 {
-  "updated": "2026-12-05",
+  "updated": "2026-12-10",
   "totals": {
-    "total": 179,
-    "done": 161,
-    "open": 18,
-    "percent": 90,
+    "total": 199,
+    "done": 176,
+    "open": 23,
+    "percent": 88,
     "counts": {
       "in_progress": 0,
-      "owner": 10,
+      "owner": 15,
       "todo": 0,
       "verify": 7,
       "parked": 1,
-      "done": 161
+      "done": 176
     }
   },
   "areas": [
@@ -60,24 +60,24 @@
       "total": 11,
       "counts": {
         "in_progress": 0,
-        "owner": 1,
+        "owner": 0,
         "todo": 0,
         "verify": 0,
         "parked": 0,
-        "done": 10
+        "done": 11
       }
     },
     {
       "key": "dashboard",
       "name": "Dashboard",
-      "total": 15,
+      "total": 18,
       "counts": {
         "in_progress": 0,
         "owner": 0,
         "todo": 0,
         "verify": 0,
         "parked": 0,
-        "done": 15
+        "done": 18
       }
     },
     {
@@ -109,14 +109,14 @@
     {
       "key": "security",
       "name": "Security",
-      "total": 33,
+      "total": 35,
       "counts": {
         "in_progress": 0,
         "owner": 3,
         "todo": 0,
         "verify": 2,
         "parked": 0,
-        "done": 28
+        "done": 30
       }
     },
     {
@@ -144,6 +144,19 @@
         "parked": 0,
         "done": 16
       }
+    },
+    {
+      "key": "event-capacity",
+      "name": "Event capacity",
+      "total": 15,
+      "counts": {
+        "in_progress": 0,
+        "owner": 6,
+        "todo": 0,
+        "verify": 0,
+        "parked": 0,
+        "done": 9
+      }
     }
   ],
   "phases": [
@@ -166,14 +179,14 @@
       "key": "2",
       "name": "Phase 2: Dead and misleading UI",
       "goal": "Every visible button works, nothing claims what the app does not do.",
-      "total": 16,
+      "total": 19,
       "counts": {
         "in_progress": 0,
         "owner": 1,
         "todo": 0,
         "verify": 0,
         "parked": 0,
-        "done": 15
+        "done": 18
       },
       "status": "Ongoing"
     },
@@ -181,14 +194,14 @@
       "key": "3",
       "name": "Phase 3: Launch readiness",
       "goal": "Hosting, domain, email, legal pages, honest claims and security before the public launch.",
-      "total": 63,
+      "total": 65,
       "counts": {
         "in_progress": 0,
         "owner": 8,
         "todo": 0,
         "verify": 4,
         "parked": 1,
-        "done": 50
+        "done": 52
       },
       "status": "Ongoing"
     },
@@ -211,14 +224,14 @@
       "key": "5",
       "name": "Phase 5: Product build-out",
       "goal": "Organiser access, the full student dashboard and the features the site promises.",
-      "total": 65,
+      "total": 80,
       "counts": {
         "in_progress": 0,
-        "owner": 1,
+        "owner": 6,
         "todo": 0,
         "verify": 1,
         "parked": 0,
-        "done": 63
+        "done": 73
       },
       "status": "Ongoing"
     },
@@ -264,18 +277,6 @@
       "id": "launch/test-accounts-in-the-production-database"
     },
     {
-      "area": "organiser-access",
-      "areaName": "Organiser access",
-      "section": "Owner actions before deploying",
-      "line": 34,
-      "title": "Set `ADMIN_EMAILS`, then sign up with that email straight away",
-      "detail": "`npx wrangler secret put ADMIN_EMAILS` with your email. Sign-up now only accepts campus and company domains, and emails in `ADMIN_EMAILS` skip that rule, so a personal address can only register once it is listed. Sign up right after setting it, so nobody else can register that address and see the owner pages. Checked on 2026-10-29: `ADMIN_EMAILS` is set on the Worker. Still open, owner action: confirm you can open `/admin` signed in with that address. Account email is on now, so any other address added to `ADMIN_EMAILS` later has to confirm its email before it can sign in.",
-      "state": "owner",
-      "doneIn": null,
-      "phase": "5",
-      "id": "organiser-access/set-admin-emails-then-sign-up"
-    },
-    {
       "area": "audit-follow-ups",
       "areaName": "Audit follow-ups",
       "section": "Navigation",
@@ -291,7 +292,7 @@
       "area": "security",
       "areaName": "Security",
       "section": "Needs doing outside the code (before launch)",
-      "line": 52,
+      "line": 54,
       "title": "Backups",
       "detail": "Confirm Neon's restore window covers at least 7 days. It cannot on the Free plan: the new `gradlink` project keeps 6 hours of history (`history_retention_seconds` 21600), which is the Free plan's maximum on Neon's pricing page (checked 2026-10-15). Owner decision: accept 6 hours while the data is small, or take regular `pg_dump` copies to private storage, or move to a paid Neon plan.",
       "state": "owner",
@@ -303,7 +304,7 @@
       "area": "security",
       "areaName": "Security",
       "section": "Needs doing outside the code (before launch)",
-      "line": 53,
+      "line": 55,
       "title": "Secrets",
       "detail": "Confirm `AUTH_SECRET` is 32+ random characters and differs between local and production. Use Stripe live keys only in production. Checked on 2026-10-29: the Worker's secrets are `ADMIN_EMAILS`, `AUTH_SECRET` and `DATABASE_URL`. `AUTH_SECRET` passes the 32 character check (a session cookie is checked without a configuration error); whether it differs from the local copy cannot be read back, so rotating it is the only way to be sure. No Stripe keys are set, so checkout shows the email fallback and `/api/stripe/webhook` answers 503.",
       "state": "owner",
@@ -315,7 +316,7 @@
       "area": "security",
       "areaName": "Security",
       "section": "Needs doing outside the code (before launch)",
-      "line": 55,
+      "line": 57,
       "title": "Revoke the exposed 21st.dev API key",
       "detail": "It sits in every commit of this public repository since the baseline, so taking it out of `.mcp.json` does not make it secret again. Owner action, by whoever holds the 21st.dev account that issued it (it was committed by the previous owner): revoke it at 21st.dev, create a new one and keep it in the `TWENTY_FIRST_API_KEY` environment variable. The git history is not rewritten: checked on 2026-10-29, 46 of the 60 pull request refs on GitHub (`refs/pull/*/head`) hold the key, and GitHub keeps those read-only, so a rewrite of `main` would break every branch and clone and still leave the key public. Revoking it is the fix.",
       "state": "owner",
@@ -358,6 +359,78 @@
       "doneIn": null,
       "phase": "3",
       "id": "features-to-build/dedicated-onboarding"
+    },
+    {
+      "area": "event-capacity",
+      "areaName": "Event capacity",
+      "section": "Still open (owner decisions)",
+      "line": 44,
+      "title": "Worker requests for the day: about 560,000 of the Free plan's 100,000",
+      "detail": "Even after the fixes, a student opening the app is 20 requests (19 for the dashboard's data, 1 for the page) and tapping to another page 1 to 18. With 5 opens, 6 taps and 30 minutes on screen per student, 3,000 students make about 560,000. Past 100,000 the site returns errors until 00:00 UTC. Measured capacity on the Free plan is roughly 500 fully active attendees a day. Options: Workers Paid ($5 a month, 10 million requests a month included, no daily cap, 30 seconds of CPU per request instead of 10 ms), or a code change that loads each dashboard in one request (a larger change, and still likely above 100,000 for 3,000 people).",
+      "state": "owner",
+      "doneIn": null,
+      "phase": "5",
+      "id": "event-capacity/worker-requests-for-the-day-about"
+    },
+    {
+      "area": "event-capacity",
+      "areaName": "Event capacity",
+      "section": "Still open (owner decisions)",
+      "line": 45,
+      "title": "Confirmation emails: Resend's free plan sends 100 a day and 3,000 a month",
+      "detail": "Each sign-up needs one before the account can sign in. Either open registration at least 30 days before the event and spread it out, or move Resend to a paid plan for that month.",
+      "state": "owner",
+      "doneIn": null,
+      "phase": "5",
+      "id": "event-capacity/confirmation-emails-resend-s-free-plan"
+    },
+    {
+      "area": "event-capacity",
+      "areaName": "Event capacity",
+      "section": "Still open (owner decisions)",
+      "line": 46,
+      "title": "File uploads: the Workers KV Free plan allows 1,000 writes a day for the whole site, resetting at 00:00 UTC, and 1 GB stored",
+      "detail": "Each résumé, logo or brochure upload is one write. Workers Paid (the same $5 a month as the request limit) includes 1 million writes a month and 1 GB stored, then $0.50 per GB-month. On the Free plan, ask students to upload résumés in the days before the event, and watch \"File uploads today\" on `/admin` (amber from 800). Once 1,000 is reached, uploads answer \"Uploads are full for today\" until 00:00 UTC; everything else keeps working.",
+      "state": "owner",
+      "doneIn": null,
+      "phase": "5",
+      "id": "event-capacity/file-uploads-the-workers-kv-free"
+    },
+    {
+      "area": "event-capacity",
+      "areaName": "Event capacity",
+      "section": "Still open (owner decisions)",
+      "line": 48,
+      "title": "Check the Cloudflare WAF rule on `/api/auth/*`",
+      "detail": "It blocks an IP after 30 POSTs in 10 seconds (`security.md`). That is 3 sign-ins a second from the venue Wi-Fi; a queue at the doors can pass it. Raise the threshold (the Free plan allows one rule with a 10 second period) or watch it on the day. This is a Cloudflare dashboard setting, not code, so the load test cannot check it.",
+      "state": "owner",
+      "doneIn": null,
+      "phase": "5",
+      "id": "event-capacity/check-the-cloudflare-waf-rule-on"
+    },
+    {
+      "area": "event-capacity",
+      "areaName": "Event capacity",
+      "section": "Still open (owner decisions)",
+      "line": 49,
+      "title": "CPU per sign-in on the Free plan",
+      "detail": "Password hashing costs about 15 ms of CPU and the Free plan allows 10 ms per request, absorbed only when it happens now and then. A queue of sign-ins may get CPU limit errors. Local runs cannot show this; a burst of about 50 sign-ins against a test Worker (on a day without an event, since every Worker on the account shares the 100,000 daily requests) would. Workers Paid removes the question.",
+      "state": "owner",
+      "doneIn": null,
+      "phase": "5",
+      "id": "event-capacity/cpu-per-sign-in-on-the-free"
+    },
+    {
+      "area": "event-capacity",
+      "areaName": "Event capacity",
+      "section": "Still open (owner decisions)",
+      "line": 50,
+      "title": "Delete or keep the load test database",
+      "detail": "Neon project `gradlink-loadtest` (`old-wave-50445024`) holds only the schema. It costs nothing while idle and has its own 100 CU-hours a month; keep it to re-run `npm run test:load`, or delete it in the Neon console.",
+      "state": "owner",
+      "doneIn": null,
+      "phase": "5",
+      "id": "event-capacity/delete-or-keep-the-load-test"
     },
     {
       "area": "launch",
@@ -423,7 +496,7 @@
       "area": "security",
       "areaName": "Security",
       "section": "Needs doing outside the code (before launch)",
-      "line": 54,
+      "line": 56,
       "title": "Account verification",
       "detail": "Sign-up now refuses personal, throwaway and test addresses for every role; a college gives an example of its students' email at sign-up, and students can only sign up on that student domain once the owner approves it at `/admin/colleges`, and an approved college domain cannot register as an employer (`lib/server/email-domains.ts`, `lib/server/college-domains.ts`, in \"Restrict sign-up to campus and company email domains\"). A college can only create events once its student domain is approved (owner addresses are exempt), in \"Let colleges create events only once their student domain is approved\" (`lib/server/rpc.ts`). Email now goes through Resend and is switched on (checked on 2026-11-11). Still open: one real confirm email arrives (`launch.md`, verify live: a confirm email and a reset email arrive).",
       "state": "verify",
@@ -435,7 +508,7 @@
       "area": "security",
       "areaName": "Security",
       "section": "Needs doing outside the code (before launch)",
-      "line": 58,
+      "line": 60,
       "title": "Verify live: QR scanner camera on a phone",
       "detail": "Open the scanner on a real phone, allow the camera, and scan an event QR code.",
       "state": "verify",
@@ -1071,6 +1144,18 @@
       "area": "organiser-access",
       "areaName": "Organiser access",
       "section": "Owner actions before deploying",
+      "line": 34,
+      "title": "Set `ADMIN_EMAILS`, then sign up with that email straight away",
+      "detail": "`npx wrangler secret put ADMIN_EMAILS` with your email. Sign-up now only accepts campus and company domains, and emails in `ADMIN_EMAILS` skip that rule, so a personal address can only register once it is listed. Sign up right after setting it, so nobody else can register that address and see the owner pages. Checked on 2026-10-29: `ADMIN_EMAILS` is set on the Worker. Account email is on now, so any other address added to `ADMIN_EMAILS` later has to confirm its email before it can sign in. Set on 2026-12-10 to the owner's two addresses, both of which already had confirmed accounts in the production database; from \"Lock /admin to the owner on the server and cap uploads per account\" on, `/admin` answers 404 to every other account. Done on 2026-12-10, no commit (Cloudflare secret)",
+      "state": "done",
+      "doneIn": null,
+      "phase": "5",
+      "id": "organiser-access/set-admin-emails-then-sign-up"
+    },
+    {
+      "area": "organiser-access",
+      "areaName": "Organiser access",
+      "section": "Owner actions before deploying",
       "line": 35,
       "title": "Starter promised one live event but nothing enforced it",
       "detail": "Decided to change the wording rather than add a limit: Starter now lists \"Unlimited events\", and \"Unlimited events\" is no longer sold as a Pro feature on the pricing page, the plan picker, the outcome report upsell or the pricing page description. `lib/billing.ts`, `components/dashboard/OutcomeReportCard.tsx`, `app/pricing/page.tsx` · Done in \"Say Starter includes unlimited events\"",
@@ -1258,6 +1343,42 @@
       "doneIn": "Deploy from main with GitHub Actions and add a health check",
       "phase": "2",
       "id": "dashboard/several-claude-sessions-deploy-to-the"
+    },
+    {
+      "area": "dashboard",
+      "areaName": "Dashboard",
+      "section": "Browser check of every page (2026-12-10)",
+      "line": 55,
+      "title": "Student and company stat tiles showed wrong numbers",
+      "detail": "They counted up from 0 over 1.4 seconds and started again from 0 whenever the number changed as data arrived, so the student overview read \"Career readiness 6%\" and \"Profile complete 54%\" while the breakdown below said 26% and 63%. The tiles now show the real number straight away, and the unused count-up was deleted. `components/dashboard/widgets.tsx`, `components/anim/primitives.tsx` · Done in \"Fix wrong dashboard numbers, unnamed companies in the scan monitor and event-less profile loads\"",
+      "state": "done",
+      "doneIn": "Fix wrong dashboard numbers, unnamed companies in the scan monitor and event-less profile loads",
+      "phase": "2",
+      "id": "dashboard/student-and-company-stat-tiles-showed"
+    },
+    {
+      "area": "dashboard",
+      "areaName": "Dashboard",
+      "section": "Browser check of every page (2026-12-10)",
+      "line": 56,
+      "title": "The college's live scan monitor named companies \"Someone\"",
+      "detail": "It used only the company's edited display name, which is empty until the recruiter edits their profile; it now falls back to the name the company signed up with, like every other screen, and the college's own check-in scans read \"Your team\". The company page's message box had the same gap. `components/dashboard/EventManagerDashboard.tsx`, `components/scan/CompanyScanView.tsx` · Done in \"Fix wrong dashboard numbers, unnamed companies in the scan monitor and event-less profile loads\"",
+      "state": "done",
+      "doneIn": "Fix wrong dashboard numbers, unnamed companies in the scan monitor and event-less profile loads",
+      "phase": "2",
+      "id": "dashboard/the-college-s-live-scan-monitor"
+    },
+    {
+      "area": "dashboard",
+      "areaName": "Dashboard",
+      "section": "Browser check of every page (2026-12-10)",
+      "line": 57,
+      "title": "A student or company profile opened from a link without the event asked the server with no event",
+      "detail": "The page loaded before the viewer's open event was known, so the college's \"recommend to these companies\" request was refused (403). Links inside the app always carry the event, so this needed a typed or trimmed link. The page now waits for the open event; signed-out visitors still get the sign-in prompt at once. `app/scan/student/[studentId]/page.tsx`, `app/scan/company/[companyId]/page.tsx` · Done in \"Fix wrong dashboard numbers, unnamed companies in the scan monitor and event-less profile loads\"",
+      "state": "done",
+      "doneIn": "Fix wrong dashboard numbers, unnamed companies in the scan monitor and event-less profile loads",
+      "phase": "2",
+      "id": "dashboard/a-student-or-company-profile-opened"
     },
     {
       "area": "audit-follow-ups",
@@ -1949,7 +2070,7 @@
       "section": "Fixed in code",
       "line": 23,
       "title": "No per-IP limit on the auth endpoints",
-      "detail": "Per IP: 30 wrong passwords per 15 minutes (correct sign-ins never count), 50 sign-ups per hour, 10 reset emails per hour, 30 reset-link checks per 15 minutes. Limits are generous because a whole campus can share one Wi-Fi address. Counters live in Postgres with hashed IPs, because WAF rules cannot attach to a workers.dev address. `lib/server/rate-limit.ts` · Done in \"Rate-limit sign-in, sign-up and password reset per IP\"",
+      "detail": "Per IP: 200 wrong passwords per 15 minutes that were not followed by that account signing in from there (correct sign-ins never count, and a typo followed by the right password is taken back), 1,000 sign-ups per hour, 60 reset emails per hour, 600 reset-link checks per 15 minutes. Each account also locks after 10 wrong passwords and gets at most 3 reset emails an hour. Limits are generous because a whole campus can share one Wi-Fi address (load test results in `event-capacity.md`). Counters live in Postgres with hashed IPs, because WAF rules cannot attach to a workers.dev address. `lib/server/rate-limit.ts` · Done in \"Rate-limit sign-in, sign-up and password reset per IP\" · Limits changed in \"Make a 3,000 person event work: venue-safe limits, fewer requests, load test\"",
       "state": "done",
       "doneIn": "Rate-limit sign-in, sign-up and password reset per IP",
       "phase": "3",
@@ -1997,7 +2118,7 @@
       "section": "Fixed in code",
       "line": 29,
       "title": "Event codes could be guessed without limit",
-      "detail": "Joining an event by code had no per-IP limit. Wrong codes (no match, or another account type's code) now count toward 60 per 15 minutes per IP, after which every join from that network answers 429 with a wait message. 60 leaves room for a whole fair on one campus Wi-Fi address. End-to-end check: the 61st wrong code and a right code from that network are refused, another network still joins. `lib/server/rate-limit.ts`, `lib/server/rpc.ts`, `lib/events.ts` · Done in \"Correct launch claims, refresh the scan monitor, limit event code guessing, fix 320px layouts\"",
+      "detail": "Joining an event by code had no per-IP limit. Wrong codes (no match, or another account type's code) now count toward 10 per 15 minutes per account on any network, and 200 per 15 minutes per IP, after which joins answer 429 with a wait message. A wrong code followed by a successful join from the same account and network is taken back, so a whole fair's typos on one campus Wi-Fi never add up. End-to-end checks: the 11th wrong code from one account is refused, on another network too, while another account on that network still joins; three typos then the right code leave the network's count where it was. `lib/server/rate-limit.ts`, `lib/server/rpc.ts`, `lib/events.ts` · Done in \"Correct launch claims, refresh the scan monitor, limit event code guessing, fix 320px layouts\" · Limits changed in \"Make a 3,000 person event work: venue-safe limits, fewer requests, load test\"",
       "state": "done",
       "doneIn": "Correct launch claims, refresh the scan monitor, limit event code guessing, fix 320px layouts",
       "phase": "3",
@@ -2008,6 +2129,30 @@
       "areaName": "Security",
       "section": "Fixed in code",
       "line": 30,
+      "title": "The owner pages were only hidden in the browser",
+      "detail": "`/admin` and `/admin/colleges` were sent to anyone, and the page itself showed \"Page not found\" once the owner data request was refused; their page titles and code went out with them. The data was always owner-only. Now the server decides on every request: anyone not signed in as an `ADMIN_EMAILS` address (signed out, another account, a forged or expired cookie, or a failed check) gets the real 404 page with a 404 status, without the owner pages or their titles. The owner API routes still check on every call. A profile's email cannot be changed after sign-up, so another account cannot take the owner's address. End-to-end check: signed out, a college account and a forged cookie get 404 on both pages, the owner gets 200. `lib/server/owner.ts`, `lib/server/session.ts`, `app/admin/layout.tsx`, `app/admin/colleges/page.tsx` · Done in \"Lock /admin to the owner on the server and cap uploads per account\"",
+      "state": "done",
+      "doneIn": "Lock /admin to the owner on the server and cap uploads per account",
+      "phase": "3",
+      "id": "security/the-owner-pages-were-only-hidden"
+    },
+    {
+      "area": "security",
+      "areaName": "Security",
+      "section": "Fixed in code",
+      "line": 31,
+      "title": "Uploads had no per-account limit",
+      "detail": "One account could use up the site's 1,000 Free plan uploads for the day or fill its 1 GB of storage. Now 10 files per account per day (details in `event-capacity.md`). `lib/server/rate-limit.ts`, `lib/server/files.ts` · Done in \"Lock /admin to the owner on the server and cap uploads per account\"",
+      "state": "done",
+      "doneIn": "Lock /admin to the owner on the server and cap uploads per account",
+      "phase": "3",
+      "id": "security/uploads-had-no-per-account-limit"
+    },
+    {
+      "area": "security",
+      "areaName": "Security",
+      "section": "Fixed in code",
+      "line": 32,
       "title": "The Content-Security-Policy allowed the Cloudflare Web Analytics script, which the site does not use",
       "detail": "Removed, with the Privacy Policy sentence that named it. `next.config.ts` · Done in \"Correct launch claims, refresh the scan monitor, limit event code guessing, fix 320px layouts\"",
       "state": "done",
@@ -2019,7 +2164,7 @@
       "area": "security",
       "areaName": "Security",
       "section": "Fixed in code",
-      "line": 32,
+      "line": 34,
       "title": "Next.js had known vulnerabilities",
       "detail": "Version 16.2.7 had 20 published advisories, 5 of them critical (most in features the site does not use: the image optimizer, `next/og`, Server Actions and `use cache`). Upgraded to 16.4.3 with OpenNext 1.20.14 and Wrangler 4.155; `npm audit --omit=dev` now reports none. The four advisories left are in build tools only. `package.json`, `package-lock.json` · Done in \"Upgrade Next.js to 16.4.3 to close its security advisories\"",
       "state": "done",
@@ -2031,7 +2176,7 @@
       "area": "security",
       "areaName": "Security",
       "section": "Fixed in code",
-      "line": 33,
+      "line": 35,
       "title": "A 21st.dev API key was committed in `.mcp.json`",
       "detail": "The `magic` MCP server's key was written into the file in the baseline commit. The file now reads it from the `TWENTY_FIRST_API_KEY` environment variable, so the key lives on the developer's machine only. `.mcp.json` · Done in \"Remove the committed 21st.dev API key from .mcp.json\"",
       "state": "done",
@@ -2043,7 +2188,7 @@
       "area": "security",
       "areaName": "Security",
       "section": "Needs doing outside the code (before launch)",
-      "line": 47,
+      "line": 49,
       "title": "Set `APP_URL`",
       "detail": "in `wrangler.jsonc`. Reset emails, upload links and Stripe return URLs use it. Set to `https://gradleap.online`, the same as the `SITE_URL` fallback. `wrangler.jsonc` · Done in \"Move GradLink to the new owner's Neon project and Cloudflare account\"",
       "state": "done",
@@ -2055,7 +2200,7 @@
       "area": "security",
       "areaName": "Security",
       "section": "Needs doing outside the code (before launch)",
-      "line": 48,
+      "line": 50,
       "title": "Run `npm run db:migrate`",
       "detail": "against production Neon to create the `rate_limits` table. Until it exists the per-IP limits are skipped and the Worker logs a warning. Checked on 2026-10-12: `rate_limits` exists on production Neon. No commit (database change)",
       "state": "done",
@@ -2067,7 +2212,7 @@
       "area": "security",
       "areaName": "Security",
       "section": "Needs doing outside the code (before launch)",
-      "line": 49,
+      "line": 51,
       "title": "Cloudflare WAF rate limit on the auth endpoints",
       "detail": "A rate limiting rule on the `gradleap.online` zone blocks an IP for 10 seconds once it sends more than 30 POST requests to `/api/auth/*` within 10 seconds (the most the Free plan allows: one rule, 10 second period). Only POSTs count, so the session check every page makes is never limited. Tested on 2026-10-29: a burst from one IP got Cloudflare's 429 (error 1015) and the block lifted after 10 seconds. It sits in front of the per-IP limits in `lib/server/rate-limit.ts`, which still cover slow guessing. Done on 2026-10-29, no commit (Cloudflare setting)",
       "state": "done",
@@ -2079,7 +2224,7 @@
       "area": "security",
       "areaName": "Security",
       "section": "Needs doing outside the code (before launch)",
-      "line": 50,
+      "line": 52,
       "title": "Least-privilege database role",
       "detail": "In the Neon project `gradlink`, the role `gradlink_app` has only select, insert, update and delete on the app tables (and on tables `gradlink_owner` creates later), is not a member of `neon_superuser`, and is refused when it tries to create a table. It is the role the app connects as; `gradlink_owner` is kept for `npm run db:migrate` only. Checked on 2026-10-15 by running the whole app as `gradlink_app` against the new database. Done on 2026-10-15, no commit (database change) - [ ] **Regressed: the live site connects as the owner role.** Checked on 2026-10-29: the live Worker writes to the production branch of Neon project `Gradlink` (`plain-tooth-17985241`), whose only role is `neondb_owner`. `gradlink_app` does not exist there, so the setup above was not carried over in the move to this project. Create the limited role again on this project and set the Worker's `DATABASE_URL` secret to it. `gradlink_app` was created on 2026-10-29 with SQL (not in `neon_superuser`, no create role), with select, insert, update and delete on all 35 tables and default privileges for tables `neondb_owner` creates later; it is refused create, drop, alter and truncate, and the built Worker passed its health check, a sign-in and a data API call with it. Still open: switch the Worker's `DATABASE_URL` secret to it. Checked again on 2026-11-11: the live site still connects as `neondb_owner` (tracked in `launch.md`, least-privilege database role).",
       "state": "done",
@@ -2091,7 +2236,7 @@
       "area": "security",
       "areaName": "Security",
       "section": "Needs doing outside the code (before launch)",
-      "line": 56,
+      "line": 58,
       "title": "Email authentication (DKIM)",
       "detail": "The three Hostinger DKIM records (`hostingermail-a/b/c._domainkey`) were in Cloudflare DNS but proxied, so they resolved to Cloudflare instead of Hostinger's keys and mail from `gradleap.online` failed DKIM. All three are DNS only now, and `hostingermail-a` resolves to Hostinger's key (b and c are Hostinger's empty rotation slots). Done on 2026-10-29, no commit (Cloudflare DNS)",
       "state": "done",
@@ -2103,7 +2248,7 @@
       "area": "security",
       "areaName": "Security",
       "section": "Needs doing outside the code (before launch)",
-      "line": 57,
+      "line": 59,
       "title": "Verify live: security headers",
       "detail": "Checked on 2026-11-11 on `https://gradleap.online`: `Content-Security-Policy`, `Strict-Transport-Security` (2 years, subdomains), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` and `Permissions-Policy` (camera for the site only) are all sent. The CSP still allows inline scripts and styles, which Next.js needs. Done in \"Refresh the launch checklists from live checks\"",
       "state": "done",
@@ -2386,6 +2531,114 @@
       "doneIn": null,
       "phase": "5",
       "id": "company-dashboard/put-the-fixes-live"
+    },
+    {
+      "area": "event-capacity",
+      "areaName": "Event capacity",
+      "section": "Fixed in code",
+      "line": 33,
+      "title": "A campus Wi-Fi locked everyone out after 30 typos",
+      "detail": "The per-IP sign-in limit counted every wrong password from the network, so about 30 typos among 3,000 students blocked every sign-in on the venue Wi-Fi for 15 minutes, correct passwords included. Now a wrong password followed by that account's correct one from the same network is taken back off the network's count, and the network limit is 200 unrecovered failures per 15 minutes. Each account still locks after 10 wrong passwords. `lib/server/rate-limit.ts`, `lib/server/auth-api.ts` · Done in \"Make a 3,000 person event work: venue-safe limits, fewer requests, load test\"",
+      "state": "done",
+      "doneIn": "Make a 3,000 person event work: venue-safe limits, fewer requests, load test",
+      "phase": "5",
+      "id": "event-capacity/a-campus-wi-fi-locked-everyone-out"
+    },
+    {
+      "area": "event-capacity",
+      "areaName": "Event capacity",
+      "section": "Fixed in code",
+      "line": 34,
+      "title": "The venue could register only 50 walk-ins an hour",
+      "detail": "Sign-ups per IP rise from 50 to 1,000 an hour, reset and resend requests from 10 to 60 an hour (each account is still limited to 3 of each), and reset and confirmation link checks from 30 to 600 per 15 minutes (the links are 32 random bytes). `lib/server/rate-limit.ts` · Done in \"Make a 3,000 person event work: venue-safe limits, fewer requests, load test\"",
+      "state": "done",
+      "doneIn": "Make a 3,000 person event work: venue-safe limits, fewer requests, load test",
+      "phase": "5",
+      "id": "event-capacity/the-venue-could-register-only-50"
+    },
+    {
+      "area": "event-capacity",
+      "areaName": "Event capacity",
+      "section": "Fixed in code",
+      "line": 35,
+      "title": "Mistyped event codes from 60 people blocked the venue",
+      "detail": "Wrong codes now count per account (10 per 15 minutes, on any network) and per network (200 per 15 minutes), and a wrong code followed by a successful join from the same account and network is taken back. `lib/server/rate-limit.ts`, `lib/server/rpc.ts` · Done in \"Make a 3,000 person event work: venue-safe limits, fewer requests, load test\"",
+      "state": "done",
+      "doneIn": "Make a 3,000 person event work: venue-safe limits, fewer requests, load test",
+      "phase": "5",
+      "id": "event-capacity/mistyped-event-codes-from-60-people"
+    },
+    {
+      "area": "event-capacity",
+      "areaName": "Event capacity",
+      "section": "Fixed in code",
+      "line": 36,
+      "title": "The organiser scan monitor downloaded every scan every 15 seconds",
+      "detail": "Over a 6 hour event that is about 1.5 to 2 GB per open tab against Neon's 5 GB a month. A refresh now asks only for scans since the newest one shown (with 5 seconds of overlap) and merges them in. `lib/scan-merge.ts`, `components/dashboard/EventManagerDashboard.tsx`, `lib/server/rpc.ts` (`getScans` `since`), `tests/unit/scan-merge.test.ts` · Done in \"Make a 3,000 person event work: venue-safe limits, fewer requests, load test\"",
+      "state": "done",
+      "doneIn": "Make a 3,000 person event work: venue-safe limits, fewer requests, load test",
+      "phase": "5",
+      "id": "event-capacity/the-organiser-scan-monitor-downloaded-every"
+    },
+    {
+      "area": "event-capacity",
+      "areaName": "Event capacity",
+      "section": "Fixed in code",
+      "line": 37,
+      "title": "Every dashboard made two requests a minute for its badges",
+      "detail": "One request (`getUnreadCounts`) now returns both counts, and every badge on the page shares it, including the notifications page and a phone coming back to the tab. `lib/notifications.ts`, `lib/db.ts`, `lib/server/rpc.ts` · Done in \"Make a 3,000 person event work: venue-safe limits, fewer requests, load test\"",
+      "state": "done",
+      "doneIn": "Make a 3,000 person event work: venue-safe limits, fewer requests, load test",
+      "phase": "5",
+      "id": "event-capacity/every-dashboard-made-two-requests-a"
+    },
+    {
+      "area": "event-capacity",
+      "areaName": "Event capacity",
+      "section": "Fixed in code",
+      "line": 38,
+      "title": "One page view asked for the same data several times",
+      "detail": "Identical reads (`get...` and `list...` operations) made within 3 seconds now share one request; each caller gets its own copy, and any write, upload or sign-in clears them. `lib/api-client.ts` · Done in \"Make a 3,000 person event work: venue-safe limits, fewer requests, load test\"",
+      "state": "done",
+      "doneIn": "Make a 3,000 person event work: venue-safe limits, fewer requests, load test",
+      "phase": "5",
+      "id": "event-capacity/one-page-view-asked-for-the"
+    },
+    {
+      "area": "event-capacity",
+      "areaName": "Event capacity",
+      "section": "Fixed in code",
+      "line": 39,
+      "title": "Every dashboard load prefetched about 25 pages",
+      "detail": "The menu is drawn twice (sidebar and phone drawer) and each link prefetched its page, each a Worker request. Links in the dashboard and scan screens no longer prefetch; a page is fetched when opened. `components/dashboard/`, `components/scan/`, `app/dashboard/company/page.tsx` · Done in \"Make a 3,000 person event work: venue-safe limits, fewer requests, load test\"",
+      "state": "done",
+      "doneIn": "Make a 3,000 person event work: venue-safe limits, fewer requests, load test",
+      "phase": "5",
+      "id": "event-capacity/every-dashboard-load-prefetched-about-25"
+    },
+    {
+      "area": "event-capacity",
+      "areaName": "Event capacity",
+      "section": "Fixed in code",
+      "line": 40,
+      "title": "The test scripts could reach production",
+      "detail": "`scripts/load-env.mjs` let a `DATABASE_URL` exported in the shell win over `.dev.vars`, and this cloud session exports production's. The load test and the end-to-end test now read `.dev.vars` only, and the load test refuses any database holding accounts it did not create. `scripts/load-env.mjs`, `scripts/load-test.mjs`, `scripts/e2e-api.mjs` · Done in \"Make a 3,000 person event work: venue-safe limits, fewer requests, load test\"",
+      "state": "done",
+      "doneIn": "Make a 3,000 person event work: venue-safe limits, fewer requests, load test",
+      "phase": "5",
+      "id": "event-capacity/the-test-scripts-could-reach-production"
+    },
+    {
+      "area": "event-capacity",
+      "areaName": "Event capacity",
+      "section": "Still open (owner decisions)",
+      "line": 47,
+      "title": "One account could use up the whole day's uploads",
+      "detail": "Uploads had no per-account limit, so one account could make the 1,000 Free plan writes (or fill the 1 GB with 10 MB files) and block every other résumé upload that day. Each account can now store 10 files a day (UTC), counted only once stored, and is told why the 11th is refused. When Cloudflare's own daily limit is reached, the person is told uploads are full until 00:00 UTC instead of \"Upload failed\". The upload screens now show the server's reason (too big, wrong type, daily limit). The owner dashboard shows today's uploads. End-to-end check: the 11th file in a day is refused with its reason and the dashboard counts the 10. `lib/server/rate-limit.ts`, `lib/server/files.ts`, `lib/db.ts`, `components/dashboard/StudentProfileEditor.tsx`, `components/dashboard/CompanyProfileEditor.tsx`, `components/admin/AdminDashboard.tsx` · Done in \"Lock /admin to the owner on the server and cap uploads per account\"",
+      "state": "done",
+      "doneIn": "Lock /admin to the owner on the server and cap uploads per account",
+      "phase": "5",
+      "id": "event-capacity/one-account-could-use-up-the"
     }
   ]
 }

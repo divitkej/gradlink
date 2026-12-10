@@ -177,7 +177,7 @@ function EventHeader({
               <Pencil size={15} /> Edit event
             </button>
           )}
-          <Link href="/scan" style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 44, padding: "0 18px", borderRadius: "var(--r-md)", fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 14, color: "#0A0A0A", background: "linear-gradient(100deg, var(--accent), var(--accent-2))", textDecoration: "none" }}>
+          <Link prefetch={false} href="/scan" style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 44, padding: "0 18px", borderRadius: "var(--r-md)", fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 14, color: "#0A0A0A", background: "linear-gradient(100deg, var(--accent), var(--accent-2))", textDecoration: "none" }}>
             <ScanLine size={16} /> Open scanner
           </Link>
         </div>
@@ -199,7 +199,7 @@ function Overview({ role, me, students, companies, analytics, eventId }: { role:
       <SectionCard title="Companies to visit first" hint="Matched to your skills and target roles">
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {ranked.map(({ company: c, score }) => (
-            <Link key={c.id} href={`/scan/company/${c.profile_id}?eventId=${eventId}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 13px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
+            <Link prefetch={false} key={c.id} href={`/scan/company/${c.profile_id}?eventId=${eventId}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 13px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
               <Avatar name={c.company_name ?? c.company ?? "C"} size={38} tone="var(--accent-2)" />
               <span style={{ flex: 1 }}>
                 <span style={{ display: "block", fontSize: 13.5, fontWeight: 600, color: "var(--text)" }}>{c.company_name ?? c.company}</span>
@@ -226,7 +226,7 @@ function Overview({ role, me, students, companies, analytics, eventId }: { role:
       <SectionCard title="Recommended students" hint="Matched to your hiring needs">
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {ranked.map(({ s, overlap }) => (
-            <Link key={s.id} href={`/scan/student/${s.profile_id}?eventId=${eventId}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 13px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
+            <Link prefetch={false} key={s.id} href={`/scan/student/${s.profile_id}?eventId=${eventId}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 13px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
               <Avatar name={s.full_name} size={38} />
               <span style={{ flex: 1 }}>
                 <span style={{ display: "block", fontSize: 13.5, fontWeight: 600, color: "var(--text)" }}>{s.full_name}</span>
@@ -273,7 +273,7 @@ function Overview({ role, me, students, companies, analytics, eventId }: { role:
             {analytics.filter((a) => a.engagement_score < 40).map((a) => {
               const s = students.find((x) => x.profile_id === a.student_id);
               return (
-                <Link key={a.id} href={`/scan/student/${a.student_id}?eventId=${eventId}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 13px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
+                <Link prefetch={false} key={a.id} href={`/scan/student/${a.student_id}?eventId=${eventId}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 13px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
                   <Avatar name={s?.full_name ?? "Student"} size={34} />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text)" }}>{s?.full_name ?? "Student"}</span>
@@ -319,7 +319,7 @@ function People({
                 <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text)" }}>{c.company_name ?? c.company}</div>
                 <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Booth {c.booth_number} · {c.sector} · {(c.hiring_roles ?? []).length} roles</div>
               </div>
-              <Link href={`/scan/company/${c.profile_id}?eventId=${eventId}`} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600, color: "var(--accent)", textDecoration: "none", padding: "7px 12px", border: "1px solid var(--border-strong)", borderRadius: "var(--r-sm)", background: "rgba(255,255,255,0.06)" }}>View</Link>
+              <Link prefetch={false} href={`/scan/company/${c.profile_id}?eventId=${eventId}`} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600, color: "var(--accent)", textDecoration: "none", padding: "7px 12px", border: "1px solid var(--border-strong)", borderRadius: "var(--r-sm)", background: "rgba(255,255,255,0.06)" }}>View</Link>
             </div>
           ))}
         </div>
@@ -359,7 +359,7 @@ function People({
                   <SlBtn on={status === "priority"} onClick={() => mark(s.profile_id!, "priority")} icon={<Star size={13} />} label="Priority" tone="var(--amber)" />
                   <SlBtn on={status === "shortlisted"} onClick={() => mark(s.profile_id!, "shortlisted")} icon={<Bookmark size={13} />} label="Shortlist" tone="var(--accent-2)" />
                   <SlBtn on={status === "maybe"} onClick={() => mark(s.profile_id!, "maybe")} icon={<HelpCircle size={13} />} label="Maybe" tone="var(--accent)" />
-                  <Link href={`/scan/student/${s.profile_id}?eventId=${eventId}`} style={{ marginLeft: "auto", fontSize: 12.5, fontWeight: 600, color: "var(--accent)", textDecoration: "none" }}>View profile →</Link>
+                  <Link prefetch={false} href={`/scan/student/${s.profile_id}?eventId=${eventId}`} style={{ marginLeft: "auto", fontSize: 12.5, fontWeight: 600, color: "var(--accent)", textDecoration: "none" }}>View profile →</Link>
                 </div>
               </div>
             );
@@ -376,7 +376,7 @@ function People({
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {students.length === 0 && <p style={{ fontSize: 13, color: "var(--text-muted)" }}>No students have registered yet.</p>}
           {students.map((s) => (
-            <Link key={s.id} href={`/scan/student/${s.profile_id}?eventId=${eventId}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 13px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
+            <Link prefetch={false} key={s.id} href={`/scan/student/${s.profile_id}?eventId=${eventId}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 13px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
               <Avatar name={s.full_name} size={34} />
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text)" }}>{s.full_name}</span>
@@ -396,7 +396,7 @@ function People({
       <SectionCard title="Students" hint={`${students.length} registered`}>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {students.map((s) => (
-            <Link key={s.id} href={`/scan/student/${s.profile_id}?eventId=${eventId}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 13px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
+            <Link prefetch={false} key={s.id} href={`/scan/student/${s.profile_id}?eventId=${eventId}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 13px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
               <Avatar name={s.full_name} size={34} />
               <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text)" }}>{s.full_name}</span><span style={{ display: "block", fontSize: 11.5, color: "var(--text-muted)" }}>{[s.degree, s.university].filter(Boolean).join(" · ")}</span></span>
               <FlagPill label={`Resume ${evaluateResume(s).score}`} tone="muted" />
@@ -407,7 +407,7 @@ function People({
       <SectionCard title="Companies" hint={`${companies.length} registered`}>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {companies.map((c) => (
-            <Link key={c.id} href={`/scan/company/${c.profile_id}?eventId=${eventId}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 13px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
+            <Link prefetch={false} key={c.id} href={`/scan/company/${c.profile_id}?eventId=${eventId}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 13px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", textDecoration: "none" }}>
               <Avatar name={c.company_name ?? c.company ?? "C"} size={34} tone="var(--accent-2)" />
               <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text)" }}>{c.company_name ?? c.company}</span><span style={{ display: "block", fontSize: 11.5, color: "var(--text-muted)" }}>Booth {c.booth_number} · {c.sector}</span></span>
             </Link>

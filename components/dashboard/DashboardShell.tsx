@@ -239,6 +239,11 @@ export default function DashboardShell({
           <Link
             key={item.label}
             href={item.href}
+            // No prefetch: this menu is drawn twice (sidebar and phone drawer) and
+            // prefetching made every dashboard load fetch each linked page twice,
+            // about 25 Worker requests, all counting toward the Free plan's 100,000
+            // a day. A page is now fetched only when it is opened.
+            prefetch={false}
             onClick={() => {
               setOpen(false);
               const hash = item.href.split("#")[1];
@@ -310,7 +315,7 @@ export default function DashboardShell({
         }}
       >
         <div style={{ padding: "20px 20px 14px", borderBottom: "1px solid var(--border)" }}>
-          <Link href="/" style={{ textDecoration: "none" }}><Logo size={20} /></Link>
+          <Link prefetch={false} href="/" style={{ textDecoration: "none" }}><Logo size={20} /></Link>
         </div>
         <div style={{ flex: 1, overflowY: "auto" }}>{Sidebar}</div>
         {Footer}

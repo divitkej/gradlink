@@ -27,7 +27,7 @@ export default function AlumniDashboard({ eventId }: { eventId: string }) {
           Thanks for giving your time. Add mentoring sessions below and students from your college book them on their schedule.
           After each session, open it to see who booked and mark who came.
         </p>
-        <Link href={`/events/${eventId}?tab=people`} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 600, color: "var(--accent)", textDecoration: "none" }}>
+        <Link prefetch={false} href={`/events/${eventId}?tab=people`} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 600, color: "var(--accent)", textDecoration: "none" }}>
           <Users size={15} /> See the students at this event
         </Link>
       </SectionCard>

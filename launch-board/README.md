@@ -4,17 +4,17 @@
 
 ![Launch progress](progress.svg)
 
-**161 of 179 done (90%).** 0 in progress, 18 left. Checklists last changed 2026-12-05.
+**176 of 199 done (88%).** 0 in progress, 23 left. Checklists last changed 2026-12-10.
 
 Open the interactive version: download [`index.html`](index.html) and open it in a browser.
 
 ```mermaid
 pie showData
   title Where everything stands
-  "Needs the owner" : 10
+  "Needs the owner" : 15
   "Verify live" : 7
   "Parked by decision" : 1
-  "Done" : 161
+  "Done" : 176
 ```
 
 ## By phase
@@ -24,10 +24,10 @@ pie showData
 | Phase | Status | Progress | Done | In progress | Left |
 |---|---|---|---|---|---|
 | [Phase 1: Core loop](#phase-1-core-loop) | **Done** | `████████████` 100% | 15 | 0 | 0 |
-| [Phase 2: Dead and misleading UI](#phase-2-dead-and-misleading-ui) | **Ongoing** | `███████████░` 94% | 15 | 0 | 1 |
-| [Phase 3: Launch readiness](#phase-3-launch-readiness) | **Ongoing** | `█████████░░░` 79% | 50 | 0 | 13 |
+| [Phase 2: Dead and misleading UI](#phase-2-dead-and-misleading-ui) | **Ongoing** | `███████████░` 95% | 18 | 0 | 1 |
+| [Phase 3: Launch readiness](#phase-3-launch-readiness) | **Ongoing** | `██████████░░` 80% | 52 | 0 | 13 |
 | [Phase 4: Polish and SEO](#phase-4-polish-and-seo) | **Done** | `████████████` 100% | 11 | 0 | 0 |
-| [Phase 5: Product build-out](#phase-5-product-build-out) | **Ongoing** | `████████████` 97% | 63 | 0 | 2 |
+| [Phase 5: Product build-out](#phase-5-product-build-out) | **Ongoing** | `███████████░` 91% | 73 | 0 | 7 |
 | [Test pass](#test-pass) | **Ongoing** | `█████████░░░` 78% | 7 | 0 | 2 |
 
 ### Phase 1: Core loop
@@ -60,13 +60,13 @@ Create or join an event, open it, work the checklist, edit the event, with the a
 
 Every visible button works, nothing claims what the app does not do.
 
-**Ongoing.** 15 of 16 done, 0 in progress, 1 left.
+**Ongoing.** 18 of 19 done, 0 in progress, 1 left.
 
 **Left**
 
 - [ ] College sidebar has no Messages or Profile link · Needs the owner · Audit follow-ups · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/audit-follow-ups.md?plain=1#L26)
 
-<details><summary>Done (15)</summary>
+<details><summary>Done (18)</summary>
 
 - [x] Navbar logo and section links fail on /pricing
 - [x] Colleges and Analytics go to the same section
@@ -81,6 +81,9 @@ Every visible button works, nothing claims what the app does not do.
 - [x] Pill shapes on labels and tabs
 - [x] Overflow on 320px phones
 - [x] Several Claude sessions deploy to the same Worker
+- [x] Student and company stat tiles showed wrong numbers
+- [x] The college's live scan monitor named companies "Someone"
+- [x] A student or company profile opened from a link without the event asked the server with no event
 - [x] "Start free" does nothing
 - [x] Scan history is not linked anywhere
 
@@ -90,25 +93,25 @@ Every visible button works, nothing claims what the app does not do.
 
 Hosting, domain, email, legal pages, honest claims and security before the public launch.
 
-**Ongoing.** 50 of 63 done, 0 in progress, 13 left.
+**Ongoing.** 52 of 65 done, 0 in progress, 13 left.
 
 **Left**
 
 - [ ] Least-privilege database role · Needs the owner · Launch · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/launch.md?plain=1#L19)
 - [ ] Test accounts in the production database · Needs the owner · Launch · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/launch.md?plain=1#L21)
-- [ ] Backups · Needs the owner · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L52)
-- [ ] Secrets · Needs the owner · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L53)
-- [ ] Revoke the exposed 21st.dev API key · Needs the owner · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L55)
+- [ ] Backups · Needs the owner · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L54)
+- [ ] Secrets · Needs the owner · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L55)
+- [ ] Revoke the exposed 21st.dev API key · Needs the owner · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L57)
 - [ ] Confirm the claim "Setup in 48 hours" · Needs the owner · Features to build · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/features-to-build.md?plain=1#L74)
 - [ ] Confirm the claim "No contract lock-in" · Needs the owner · Features to build · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/features-to-build.md?plain=1#L75)
 - [ ] Confirm the claim "Dedicated onboarding" · Needs the owner · Features to build · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/features-to-build.md?plain=1#L76)
 - [ ] Verify live · Verify live · Launch · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/launch.md?plain=1#L20)
 - [ ] Verify live: a confirm email and a reset email arrive · Verify live · Launch · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/launch.md?plain=1#L33)
-- [ ] Account verification · Verify live · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L54)
-- [ ] Verify live: QR scanner camera on a phone · Verify live · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L58)
+- [ ] Account verification · Verify live · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L56)
+- [ ] Verify live: QR scanner camera on a phone · Verify live · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L60)
 - [ ] Promises features that are not built · Parked by decision · Landing page · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/landing-page.md?plain=1#L46)
 
-<details><summary>Done (50)</summary>
+<details><summary>Done (52)</summary>
 
 - [x] Neon project and tables created
 - [x] Worker points at the owner's KV namespace
@@ -149,6 +152,8 @@ Hosting, domain, email, legal pages, honest claims and security before the publi
 - [x] Anyone could claim an unregistered owner address
 - [x] The scanner opened any QR code or pasted link
 - [x] Event codes could be guessed without limit
+- [x] The owner pages were only hidden in the browser
+- [x] Uploads had no per-account limit
 - [x] The Content-Security-Policy allowed the Cloudflare Web Analytics script, which the site does not use
 - [x] Next.js had known vulnerabilities
 - [x] A 21st.dev API key was committed in `.mcp.json`
@@ -189,14 +194,19 @@ Search basics, confirmations, redirects and live updates.
 
 Organiser access, the full student dashboard and the features the site promises.
 
-**Ongoing.** 63 of 65 done, 0 in progress, 2 left.
+**Ongoing.** 73 of 80 done, 0 in progress, 7 left.
 
 **Left**
 
-- [ ] Set `ADMIN_EMAILS`, then sign up with that email straight away · Needs the owner · Organiser access · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/organiser-access.md?plain=1#L34)
+- [ ] Worker requests for the day: about 560,000 of the Free plan's 100,000 · Needs the owner · Event capacity · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/event-capacity.md?plain=1#L44)
+- [ ] Confirmation emails: Resend's free plan sends 100 a day and 3,000 a month · Needs the owner · Event capacity · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/event-capacity.md?plain=1#L45)
+- [ ] File uploads: the Workers KV Free plan allows 1,000 writes a day for the whole site, resetting at 00:00 UTC, and 1 GB stored · Needs the owner · Event capacity · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/event-capacity.md?plain=1#L46)
+- [ ] Check the Cloudflare WAF rule on `/api/auth/*` · Needs the owner · Event capacity · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/event-capacity.md?plain=1#L48)
+- [ ] CPU per sign-in on the Free plan · Needs the owner · Event capacity · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/event-capacity.md?plain=1#L49)
+- [ ] Delete or keep the load test database · Needs the owner · Event capacity · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/event-capacity.md?plain=1#L50)
 - [ ] Two-account run on real phones · Verify live · Student dashboard · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/student-dashboard.md?plain=1#L93)
 
-<details><summary>Done (63)</summary>
+<details><summary>Done (73)</summary>
 
 - [x] Separate codes for students and employers
 - [x] Organiser can replace a code
@@ -207,6 +217,7 @@ Organiser access, the full student dashboard and the features the site promises.
 - [x] Signing in from pricing or the owner pages lost the way back
 - [x] Pricing offered Pro to a college already on it
 - [x] Run the migration before deploying this code
+- [x] Set `ADMIN_EMAILS`, then sign up with that email straight away
 - [x] Starter promised one live event but nothing enforced it
 - [x] New schema applied to the live Neon database
 - [x] Schema applied to the live Neon database
@@ -261,6 +272,15 @@ Organiser access, the full student dashboard and the features the site promises.
 - [x] Companies could see every registered student's email before scanning them
 - [x] Opening a student's page counted as a scan
 - [x] Put the fixes live
+- [x] A campus Wi-Fi locked everyone out after 30 typos
+- [x] The venue could register only 50 walk-ins an hour
+- [x] Mistyped event codes from 60 people blocked the venue
+- [x] The organiser scan monitor downloaded every scan every 15 seconds
+- [x] Every dashboard made two requests a minute for its badges
+- [x] One page view asked for the same data several times
+- [x] Every dashboard load prefetched about 25 pages
+- [x] The test scripts could reach production
+- [x] One account could use up the whole day's uploads
 
 </details>
 
@@ -294,14 +314,15 @@ Features that should work, checked once on a real device or the live site.
 | Launch | `█████████░░░` 76% | 13 | 4 | [launch.md](../docs/checklists/launch.md) |
 | Landing page | `██████████░░` 86% | 18 | 3 | [landing-page.md](../docs/checklists/landing-page.md) |
 | Core loop | `████████████` 100% | 11 | 0 | [core-loop.md](../docs/checklists/core-loop.md) |
-| Organiser access | `███████████░` 91% | 10 | 1 | [organiser-access.md](../docs/checklists/organiser-access.md) |
-| Dashboard | `████████████` 100% | 15 | 0 | [dashboard.md](../docs/checklists/dashboard.md) |
+| Organiser access | `████████████` 100% | 11 | 0 | [organiser-access.md](../docs/checklists/organiser-access.md) |
+| Dashboard | `████████████` 100% | 18 | 0 | [dashboard.md](../docs/checklists/dashboard.md) |
 | Audit follow-ups | `███████████░` 92% | 11 | 1 | [audit-follow-ups.md](../docs/checklists/audit-follow-ups.md) |
 | Student dashboard | `████████████` 97% | 32 | 1 | [student-dashboard.md](../docs/checklists/student-dashboard.md) |
-| Security | `██████████░░` 85% | 28 | 5 | [security.md](../docs/checklists/security.md) |
+| Security | `██████████░░` 86% | 30 | 5 | [security.md](../docs/checklists/security.md) |
 | Features to build | `████████░░░░` 70% | 7 | 3 | [features-to-build.md](../docs/checklists/features-to-build.md) |
 | Company dashboard | `████████████` 100% | 16 | 0 | [company-dashboard.md](../docs/checklists/company-dashboard.md) |
-| **All** | `███████████░` **90%** | **161** | **18** | |
+| Event capacity | `███████░░░░░` 60% | 9 | 6 | [event-capacity.md](../docs/checklists/event-capacity.md) |
+| **All** | `███████████░` **88%** | **176** | **23** | |
 
 ## In progress
 
@@ -309,18 +330,23 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 
 ## Left to do
 
-### Needs the owner (10)
+### Needs the owner (15)
 
 - [ ] **Least-privilege database role** · Launch · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/launch.md?plain=1#L19)<br><sub>`gradlink_app` was created on the `production` branch of `Gradlink` on 2026-10-29 (select, insert, update and delete on all 35 tables, no admin rights). Checked on 2026-11-11:… · id `launch/least-privilege-database-role`</sub>
 - [ ] **Test accounts in the production database** · Launch · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/launch.md?plain=1#L21)<br><sub>Checked on 2026-11-11: four of the six accounts in production are on `example.com` (one company, two colleges and one student, all created on 2026-10-06 during testing), so they… · id `launch/test-accounts-in-the-production-database`</sub>
-- [ ] **Set `ADMIN_EMAILS`, then sign up with that email straight away** · Organiser access · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/organiser-access.md?plain=1#L34)<br><sub>`npx wrangler secret put ADMIN_EMAILS` with your email. Sign-up now only accepts campus and company domains, and emails in `ADMIN_EMAILS` skip that rule, so a personal address… · id `organiser-access/set-admin-emails-then-sign-up`</sub>
 - [ ] **College sidebar has no Messages or Profile link** · Audit follow-ups · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/audit-follow-ups.md?plain=1#L26)<br><sub>Messages is now in the college sidebar ("Add Messages and Scan History to the dashboard sidebar"). Profile is left out by owner decision pending: `/dashboard/profile` has nothing… · id `audit-follow-ups/college-sidebar-has-no-messages-or`</sub>
-- [ ] **Backups** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L52)<br><sub>Confirm Neon's restore window covers at least 7 days. It cannot on the Free plan: the new `gradlink` project keeps 6 hours of history (`history_retention_seconds` 21600), which… · id `security/backups`</sub>
-- [ ] **Secrets** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L53)<br><sub>Confirm `AUTH_SECRET` is 32+ random characters and differs between local and production. Use Stripe live keys only in production. Checked on 2026-10-29: the Worker's secrets are… · id `security/secrets`</sub>
-- [ ] **Revoke the exposed 21st.dev API key** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L55)<br><sub>It sits in every commit of this public repository since the baseline, so taking it out of `.mcp.json` does not make it secret again. Owner action, by whoever holds the 21st.dev… · id `security/revoke-the-exposed-21st-dev-api`</sub>
+- [ ] **Backups** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L54)<br><sub>Confirm Neon's restore window covers at least 7 days. It cannot on the Free plan: the new `gradlink` project keeps 6 hours of history (`history_retention_seconds` 21600), which… · id `security/backups`</sub>
+- [ ] **Secrets** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L55)<br><sub>Confirm `AUTH_SECRET` is 32+ random characters and differs between local and production. Use Stripe live keys only in production. Checked on 2026-10-29: the Worker's secrets are… · id `security/secrets`</sub>
+- [ ] **Revoke the exposed 21st.dev API key** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L57)<br><sub>It sits in every commit of this public repository since the baseline, so taking it out of `.mcp.json` does not make it secret again. Owner action, by whoever holds the 21st.dev… · id `security/revoke-the-exposed-21st-dev-api`</sub>
 - [ ] **Confirm the claim "Setup in 48 hours"** · Features to build · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/features-to-build.md?plain=1#L74)<br><sub>Where: CTA section · id `features-to-build/setup-in-48-hours`</sub>
 - [ ] **Confirm the claim "No contract lock-in"** · Features to build · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/features-to-build.md?plain=1#L75)<br><sub>Where: CTA section · id `features-to-build/no-contract-lock-in`</sub>
 - [ ] **Confirm the claim "Dedicated onboarding"** · Features to build · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/features-to-build.md?plain=1#L76)<br><sub>Where: CTA section · id `features-to-build/dedicated-onboarding`</sub>
+- [ ] **Worker requests for the day: about 560,000 of the Free plan's 100,000** · Event capacity · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/event-capacity.md?plain=1#L44)<br><sub>Even after the fixes, a student opening the app is 20 requests (19 for the dashboard's data, 1 for the page) and tapping to another page 1 to 18. With 5 opens, 6 taps and 30… · id `event-capacity/worker-requests-for-the-day-about`</sub>
+- [ ] **Confirmation emails: Resend's free plan sends 100 a day and 3,000 a month** · Event capacity · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/event-capacity.md?plain=1#L45)<br><sub>Each sign-up needs one before the account can sign in. Either open registration at least 30 days before the event and spread it out, or move Resend to a paid plan for that month. · id `event-capacity/confirmation-emails-resend-s-free-plan`</sub>
+- [ ] **File uploads: the Workers KV Free plan allows 1,000 writes a day for the whole site, resetting at 00:00 UTC, and 1 GB stored** · Event capacity · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/event-capacity.md?plain=1#L46)<br><sub>Each résumé, logo or brochure upload is one write. Workers Paid (the same $5 a month as the request limit) includes 1 million writes a month and 1 GB stored, then $0.50 per… · id `event-capacity/file-uploads-the-workers-kv-free`</sub>
+- [ ] **Check the Cloudflare WAF rule on `/api/auth/*`** · Event capacity · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/event-capacity.md?plain=1#L48)<br><sub>It blocks an IP after 30 POSTs in 10 seconds (`security.md`). That is 3 sign-ins a second from the venue Wi-Fi; a queue at the doors can pass it. Raise the threshold (the Free… · id `event-capacity/check-the-cloudflare-waf-rule-on`</sub>
+- [ ] **CPU per sign-in on the Free plan** · Event capacity · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/event-capacity.md?plain=1#L49)<br><sub>Password hashing costs about 15 ms of CPU and the Free plan allows 10 ms per request, absorbed only when it happens now and then. A queue of sign-ins may get CPU limit errors.… · id `event-capacity/cpu-per-sign-in-on-the-free`</sub>
+- [ ] **Delete or keep the load test database** · Event capacity · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/event-capacity.md?plain=1#L50)<br><sub>Neon project `gradlink-loadtest` (`old-wave-50445024`) holds only the schema. It costs nothing while idle and has its own 100 CU-hours a month; keep it to re-run `npm run… · id `event-capacity/delete-or-keep-the-load-test`</sub>
 
 ### Verify live (7)
 
@@ -329,8 +355,8 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 - [ ] **Opening hero on a low-end phone** · Landing page · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/landing-page.md?plain=1#L63)<br><sub>WebGL shader background plus canvas particle text. Now pauses when scrolled past or the tab is hidden, and renders at 1x on phones (4x fewer pixels). The test machine has no GPU… · id `landing-page/opening-hero-on-a-low-end-phone`</sub>
 - [ ] **Link preview card** · Landing page · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/landing-page.md?plain=1#L65)<br><sub>Share image regenerated with the graduation-cap logo (`app/opengraph-image.png`, source `docs/brand/opengraph-image.tsx`, in "Replace the G logo with a graduation cap");… · id `landing-page/link-preview-card`</sub>
 - [ ] **Two-account run on real phones** · Student dashboard · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/student-dashboard.md?plain=1#L93)<br><sub>Student books a full session, organiser marks attendance, student sees the passport stop and score change. Verify live · id `student-dashboard/two-account-run-on-real-phones`</sub>
-- [ ] **Account verification** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L54)<br><sub>Sign-up now refuses personal, throwaway and test addresses for every role; a college gives an example of its students' email at sign-up, and students can only sign up on that… · id `security/account-verification`</sub>
-- [ ] **Verify live: QR scanner camera on a phone** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L58)<br><sub>Open the scanner on a real phone, allow the camera, and scan an event QR code. · id `security/verify-live-qr-scanner-camera-on`</sub>
+- [ ] **Account verification** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L56)<br><sub>Sign-up now refuses personal, throwaway and test addresses for every role; a college gives an example of its students' email at sign-up, and students can only sign up on that… · id `security/account-verification`</sub>
+- [ ] **Verify live: QR scanner camera on a phone** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L60)<br><sub>Open the scanner on a real phone, allow the camera, and scan an event QR code. · id `security/verify-live-qr-scanner-camera-on`</sub>
 
 ### Parked by decision (1)
 
@@ -395,7 +421,7 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 
 </details>
 
-<details><summary><b>Organiser access</b>: 10 done</summary>
+<details><summary><b>Organiser access</b>: 11 done</summary>
 
 - [x] Separate codes for students and employers <sub>Done in "Add separate student and employer codes, plan choice and owner dashboard"</sub>
 - [x] Organiser can replace a code <sub>Done in "Add separate student and employer codes, plan choice and owner dashboard"</sub>
@@ -406,11 +432,12 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 - [x] Signing in from pricing or the owner pages lost the way back <sub>Done in "Keep the way back through sign-up, pricing and admin sign-in, and show Pro as the current plan"</sub>
 - [x] Pricing offered Pro to a college already on it <sub>Done in "Keep the way back through sign-up, pricing and admin sign-in, and show Pro as the current plan"</sub>
 - [x] Run the migration before deploying this code
+- [x] Set `ADMIN_EMAILS`, then sign up with that email straight away
 - [x] Starter promised one live event but nothing enforced it <sub>Done in "Say Starter includes unlimited events"</sub>
 
 </details>
 
-<details><summary><b>Dashboard</b>: 15 done</summary>
+<details><summary><b>Dashboard</b>: 18 done</summary>
 
 - [x] New events had no checklist <sub>Done in "Fix the problems found in the site audit"</sub>
 - [x] Join code could not be found after creating an event <sub>Done in "Fix the problems found in the site audit"</sub>
@@ -427,6 +454,9 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 - [x] Pill shapes on labels and tabs <sub>Done in "Open only GradLeap codes in the scanner, add canonical URLs and tests, square off pill labels"</sub>
 - [x] Overflow on 320px phones <sub>Done in "Correct launch claims, refresh the scan monitor, limit event code guessing, fix 320px layouts"</sub>
 - [x] Several Claude sessions deploy to the same Worker <sub>Done in "Deploy from main with GitHub Actions and add a health check"</sub>
+- [x] Student and company stat tiles showed wrong numbers <sub>Done in "Fix wrong dashboard numbers, unnamed companies in the scan monitor and event-less profile loads"</sub>
+- [x] The college's live scan monitor named companies "Someone" <sub>Done in "Fix wrong dashboard numbers, unnamed companies in the scan monitor and event-less profile loads"</sub>
+- [x] A student or company profile opened from a link without the event asked the server with no event <sub>Done in "Fix wrong dashboard numbers, unnamed companies in the scan monitor and event-less profile loads"</sub>
 
 </details>
 
@@ -483,7 +513,7 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 
 </details>
 
-<details><summary><b>Security</b>: 28 done</summary>
+<details><summary><b>Security</b>: 30 done</summary>
 
 - [x] Event data was readable by any signed-in account <sub>Done in "Lock down the data API, uploads and response headers"</sub>
 - [x] A replaced student code kept working on older events <sub>Done in "Make a replaced join code stop working on older events"</sub>
@@ -504,6 +534,8 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 - [x] Anyone could claim an unregistered owner address <sub>Done in "Stop unregistered owner addresses being claimed while email is off"</sub>
 - [x] The scanner opened any QR code or pasted link <sub>Done in "Open only GradLeap codes in the scanner, add canonical URLs and tests, square off pill labels"</sub>
 - [x] Event codes could be guessed without limit <sub>Done in "Correct launch claims, refresh the scan monitor, limit event code guessing, fix 320px layouts"</sub>
+- [x] The owner pages were only hidden in the browser <sub>Done in "Lock /admin to the owner on the server and cap uploads per account"</sub>
+- [x] Uploads had no per-account limit <sub>Done in "Lock /admin to the owner on the server and cap uploads per account"</sub>
 - [x] The Content-Security-Policy allowed the Cloudflare Web Analytics script, which the site does not use <sub>Done in "Correct launch claims, refresh the scan monitor, limit event code guessing, fix 320px layouts"</sub>
 - [x] Next.js had known vulnerabilities <sub>Done in "Upgrade Next.js to 16.4.3 to close its security advisories"</sub>
 - [x] A 21st.dev API key was committed in `.mcp.json` <sub>Done in "Remove the committed 21st.dev API key from .mcp.json"</sub>
@@ -546,6 +578,20 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 - [x] Companies could see every registered student's email before scanning them <sub>Done in "Show companies a student's email only after scanning them"</sub>
 - [x] Opening a student's page counted as a scan <sub>Done in "Count a scan only when the QR's scan key comes with it"</sub>
 - [x] Put the fixes live
+
+</details>
+
+<details><summary><b>Event capacity</b>: 9 done</summary>
+
+- [x] A campus Wi-Fi locked everyone out after 30 typos <sub>Done in "Make a 3,000 person event work: venue-safe limits, fewer requests, load test"</sub>
+- [x] The venue could register only 50 walk-ins an hour <sub>Done in "Make a 3,000 person event work: venue-safe limits, fewer requests, load test"</sub>
+- [x] Mistyped event codes from 60 people blocked the venue <sub>Done in "Make a 3,000 person event work: venue-safe limits, fewer requests, load test"</sub>
+- [x] The organiser scan monitor downloaded every scan every 15 seconds <sub>Done in "Make a 3,000 person event work: venue-safe limits, fewer requests, load test"</sub>
+- [x] Every dashboard made two requests a minute for its badges <sub>Done in "Make a 3,000 person event work: venue-safe limits, fewer requests, load test"</sub>
+- [x] One page view asked for the same data several times <sub>Done in "Make a 3,000 person event work: venue-safe limits, fewer requests, load test"</sub>
+- [x] Every dashboard load prefetched about 25 pages <sub>Done in "Make a 3,000 person event work: venue-safe limits, fewer requests, load test"</sub>
+- [x] The test scripts could reach production <sub>Done in "Make a 3,000 person event work: venue-safe limits, fewer requests, load test"</sub>
+- [x] One account could use up the whole day's uploads <sub>Done in "Lock /admin to the owner on the server and cap uploads per account"</sub>
 
 </details>
 

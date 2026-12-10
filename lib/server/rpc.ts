@@ -16,7 +16,7 @@ import { CODING_SITE_LABEL } from "../scores";
 import { CredlyError, credlyBadgeId, fetchCredlyBadge, emailMatches } from "./credly";
 import { domainStatusFor } from "./college-domains";
 import { OPERATOR } from "../site";
-import { LIMITS, assertUnderLimit, recordHit } from "./rate-limit";
+import { LIMITS, assertUnderLimit, forgive, recordHit, uploadsToday } from "./rate-limit";
 
 /* ============================================================
    /api/rpc: every data operation the browser asks for, run in the
@@ -284,7 +284,7 @@ async function adminOverview() {
   await sql`select 1`;
   const dbLatencyMs = Date.now() - t0;
 
-  const [totals, colleges, events, errors, errorCounts] = await Promise.all([
+  const [totals, colleges, events, errors, errorCounts, uploads] = await Promise.all([
     sql`
       select
         (select count(*) from profiles where role = 'event_manager')::int as colleges,
@@ -330,11 +330,12 @@ async function adminOverview() {
              count(*) filter (where created_at > now() - interval '24 hours')::int as last_24h
       from app_errors
     `,
+    uploadsToday(),
   ]);
 
   return {
     generatedAt: new Date().toISOString(),
-    health: { dbLatencyMs, errors1h: errorCounts[0]?.last_1h ?? 0, errors24h: errorCounts[0]?.last_24h ?? 0 },
+    health: { dbLatencyMs, errors1h: errorCounts[0]?.last_1h ?? 0, errors24h: errorCounts[0]?.last_24h ?? 0, uploadsToday: uploads },
     totals: totals[0],
     colleges,
     events,
@@ -634,6 +635,13 @@ export const ops: Record<string, Op> = {
     const params: unknown[] = [s(f.eventId)];
     if (f.scannerProfileId) { params.push(s(f.scannerProfileId)); where.push(`scanner_profile_id = $${params.length}`); }
     if (f.scannedProfileId) { params.push(s(f.scannedProfileId)); where.push(`scanned_profile_id = $${params.length}`); }
+    // A refresh asks only for scans since the newest one it has (lib/scan-merge.ts).
+    // Five seconds of overlap, so a scan saved while the last refresh ran is never missed.
+    if (f.since !== undefined) {
+      if (typeof f.since !== "string" || Number.isNaN(Date.parse(f.since))) throw new HttpError(400, "Unknown time.");
+      params.push(f.since);
+      where.push(`created_at >= $${params.length}::timestamptz - interval '5 seconds'`);
+    }
     return db().query(`select * from scans where ${where.join(" and ")} order by created_at desc`, params);
   },
 
@@ -767,10 +775,17 @@ export const ops: Record<string, Op> = {
       order by max(m.created_at) desc
     `;
   },
-  async getUnreadMessageCount(u, [profileId]) {
-    isMe(u, profileId);
-    const rows = await db()`select count(*)::int as n from messages where receiver_profile_id = ${u.id} and read_at is null`;
-    return rows[0]?.n ?? 0;
+  /**
+   * Unread messages and unread alerts for the header badges, in one request:
+   * every open dashboard asks once a minute, so this is the app's most
+   * frequent call and counts against the Workers Free plan's daily requests.
+   */
+  async getUnreadCounts(u) {
+    const rows = await db()`
+      select (select count(*)::int from messages where receiver_profile_id = ${u.id} and read_at is null) as messages,
+             (select count(*)::int from notifications where profile_id = ${u.id} and read_at is null) as alerts
+    `;
+    return { messages: (rows[0]?.messages as number) ?? 0, alerts: (rows[0]?.alerts as number) ?? 0 };
   },
   /** The recipient may only ever flip read_at — the message itself is never editable. */
   async markMessagesRead(u, [profileId, fromProfileId, eventId]) {
@@ -997,22 +1012,33 @@ export const ops: Record<string, Op> = {
    * Join by short code. Students need the event's student code and employers
    * its employer code; organisers create events rather than join them.
    * Idempotent: re-joining never resets check-in. Wrong codes count toward a
-   * per-IP limit so codes can't be guessed by trying many in a row.
+   * per-account and a per-network limit so codes can't be guessed by trying
+   * many in a row (lib/server/rate-limit.ts).
    */
   async joinEventByCode(u, [code, profileId], request) {
     isMe(u, profileId);
     const c = s(code).trim().toUpperCase();
     if (!c) return { ok: false, error: "Enter the event code your college gave you." };
     if (u.role === "event_manager") return { ok: false, error: "College accounts create events instead of joining them with a code." };
-    await assertUnderLimit(request, LIMITS.eventCodeFailures);
+    await Promise.all([
+      assertUnderLimit(request, LIMITS.eventCodeFailures),
+      assertUnderLimit(request, LIMITS.eventCodeFailuresAccount, u.id),
+    ]);
+    // Counted on the network, on the account, and as this account's tally on
+    // this network, which a later successful join here forgives.
+    const failed = () => Promise.all([
+      recordHit(request, LIMITS.eventCodeFailures),
+      recordHit(request, LIMITS.eventCodeFailuresAccount, u.id),
+      recordHit(request, LIMITS.eventCodeFailuresTally, u.id),
+    ]);
     const found = await resolveCode(c);
     if (!found) {
-      await recordHit(request, LIMITS.eventCodeFailures);
+      await failed();
       return { ok: false, error: "No event matches that code. Check it and try again." };
     }
     const { event, role } = found;
     if (role !== u.role) {
-      await recordHit(request, LIMITS.eventCodeFailures);
+      await failed();
       const want = u.role === "company" ? "employer" : u.role === "alumni" ? "alumni" : "student";
       const got = role === "company" ? "employer" : role;
       return { ok: false, error: `That is the ${got} code for this event. Ask the college for the ${want} code.` };
@@ -1020,8 +1046,12 @@ export const ops: Record<string, Op> = {
     if (event.status === "ended") return { ok: false, error: `${event.title} has already finished.` };
 
     // The registration role is the account's real role, not whatever the browser sends.
-    await db()`insert into event_registrations (event_id, profile_id, role) values (${event.id}, ${u.id}, ${u.role})
-               on conflict (event_id, profile_id) do nothing`;
+    // A mistyped code followed by the right one is forgiven, so a venue's typos never block its Wi-Fi.
+    await Promise.all([
+      db()`insert into event_registrations (event_id, profile_id, role) values (${event.id}, ${u.id}, ${u.role})
+           on conflict (event_id, profile_id) do nothing`,
+      forgive(request, LIMITS.eventCodeFailures, LIMITS.eventCodeFailuresTally, u.id),
+    ]);
     return { ok: true, event: await forViewer(u, event) };
   },
   /** Replace a leaked code. The old one stops working at once. Owner only. */
@@ -1343,10 +1373,6 @@ export const ops: Record<string, Op> = {
   /* Notifications: the caller's own. */
   async listNotifications(u) {
     return db()`select * from notifications where profile_id = ${u.id} order by created_at desc limit 50`;
-  },
-  async getUnreadNotificationCount(u) {
-    const rows = await db()`select count(*)::int as n from notifications where profile_id = ${u.id} and read_at is null`;
-    return rows[0]?.n ?? 0;
   },
   async markNotificationsRead(u) {
     const rows = await db()`update notifications set read_at = now() where profile_id = ${u.id} and read_at is null returning id`;
