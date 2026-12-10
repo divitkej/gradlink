@@ -7,8 +7,8 @@
  *      into the word
  *   2. once settled, the word turns solid (real text, no gaps)
  *   3. the cursor breaks a small patch of the word back into particles
- *   4. press and drag (mouse, pen or finger) to push particles around;
- *      they spring back on their own
+ *   4. press and drag (mouse, pen or finger) to clear the particles right
+ *      under it; the rest of the word stays put and they spring back
  *
  * The canvas covers its section and ignores pointer events, so buttons and
  * links under it keep working. The engine listens on the section instead.
@@ -62,11 +62,14 @@ const GAP = 3; // px between sample points
 const DOT = 1.9; // particle size
 const SPRING = 0.055;
 const DAMPING = 0.84;
-const HOVER_RADIUS = 46;
+// Pointer reach is a share of the word size, so it stays local on phones too.
+const HOVER_REACH = 0.42; // hover breaks a patch about this wide (x word size)
 const HOVER_FORCE = 1.1;
-const DRAG_RADIUS = 80;
-const DRAG_GAIN = 0.55;
-const LOOSE_FRAMES = 40;
+const DRAG_REACH = 0.3; // a finger or pressed cursor clears a smaller, firmer patch
+const DRAG_FORCE = 2.4;
+const DRAG_CARRY = 0.12; // how much the drag direction carries particles along
+const MAX_OFFSET = 0.55; // furthest a particle can be pushed from home (x word size)
+const LOOSE_FRAMES = 8;
 const SOLID_FADE_FRAMES = 30;
 
 // Intro flight
@@ -92,6 +95,7 @@ export function createParticleWordmark(opts: WordmarkOptions) {
   let W = 0;
   let H = 0;
   let dpr = 1;
+  let wordSize = 96;
   /** Vanishing point of the intro: the centre of the word. */
   let vpX = 0;
   let vpY = 0;
@@ -172,6 +176,7 @@ export function createParticleWordmark(opts: WordmarkOptions) {
     // for the solid render.
     const family = getComputedStyle(anchor).fontFamily || "system-ui, sans-serif";
     const size = typeof opts.fontSize === "function" ? opts.fontSize() : opts.fontSize;
+    wordSize = size;
     const font = `700 ${size}px ${family}`;
 
     const paint = (scale: number) => {
@@ -262,8 +267,9 @@ export function createParticleWordmark(opts: WordmarkOptions) {
     const dragVX = pointer.down ? pointer.x - pointer.px : 0;
     const dragVY = pointer.down ? pointer.y - pointer.py : 0;
     const dragging = pointer.down && (dragVX !== 0 || dragVY !== 0);
-    const radius = pointer.down ? DRAG_RADIUS : HOVER_RADIUS;
+    const radius = wordSize * (pointer.down ? DRAG_REACH : HOVER_REACH);
     const r2 = radius * radius;
+    const maxOff = wordSize * MAX_OFFSET;
 
     for (const p of particles) {
       // Intro flight: an eased path from its 3D start point to home.
@@ -290,9 +296,11 @@ export function createParticleWordmark(opts: WordmarkOptions) {
           const d = Math.sqrt(d2) || 1;
           const f = 1 - d / radius;
           forced = true;
-          if (dragging) {
-            p.vx += dragVX * DRAG_GAIN * f + (dx / d) * f * 0.6;
-            p.vy += dragVY * DRAG_GAIN * f + (dy / d) * f * 0.6;
+          if (pointer.down) {
+            // Push out from under the finger, with only a little carry in the
+            // drag direction, so the rest of the word stays where it is.
+            p.vx += (dx / d) * f * DRAG_FORCE + (dragging ? dragVX * DRAG_CARRY * f : 0);
+            p.vy += (dy / d) * f * DRAG_FORCE + (dragging ? dragVY * DRAG_CARRY * f : 0);
             p.loose = LOOSE_FRAMES;
           } else {
             p.vx += (dx / d) * f * HOVER_FORCE;
@@ -313,6 +321,18 @@ export function createParticleWordmark(opts: WordmarkOptions) {
       p.vy *= DAMPING;
       p.x += p.vx;
       p.y += p.vy;
+
+      // Never let a particle be swept far from its place in the word.
+      const ex = p.x - p.hx;
+      const ey = p.y - p.hy;
+      const e2 = ex * ex + ey * ey;
+      if (e2 > maxOff * maxOff) {
+        const k2 = maxOff / Math.sqrt(e2);
+        p.x = p.hx + ex * k2;
+        p.y = p.hy + ey * k2;
+        p.vx *= 0.5;
+        p.vy *= 0.5;
+      }
 
       const off = Math.abs(p.hx - p.x) + Math.abs(p.hy - p.y);
       const speed = Math.abs(p.vx) + Math.abs(p.vy);
