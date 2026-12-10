@@ -2,7 +2,9 @@
  * Particle wordmark engine (framework free, canvas 2D).
  *
  * The opening screen draws "GradLeap" from a few thousand particles:
- *   1. particles drift in from across the screen and gather into the word
+ *   1. the screen starts empty; particles fade in out of nothing and fly in
+ *      through depth (from in front of the screen by default) to gather
+ *      into the word
  *   2. once settled, the word turns solid (real text, no gaps)
  *   3. the cursor breaks a small patch of the word back into particles
  *   4. press and drag (mouse, pen or finger) to push particles around;
@@ -23,6 +25,12 @@ export type WordmarkOptions = {
   fontSize: number | (() => number);
   /** Play the gather animation. False draws the solid word at once. */
   intro?: boolean;
+  /**
+   * Where the particles fly in from during the intro: "front" starts them
+   * close to the viewer (large, soft, past the screen edges) and pushes them
+   * into the screen; "back" starts them far away and brings them forward.
+   */
+  introFrom?: "front" | "back";
   /** Turn hover and drag on. Off under reduced motion. */
   interactive?: boolean;
   /** Called once when the word has turned solid. */
@@ -36,11 +44,16 @@ type Particle = {
   vy: number;
   hx: number;
   hy: number;
+  /** Intro flight: start point in 3D (offset from home) and progress 0..1. */
+  ox: number;
+  oy: number;
+  oz: number;
+  t: number;
+  /** Frame the particle starts its flight (intro stagger). */
+  start: number;
   /** Frames left where the spring is weak, after being dragged. */
   loose: number;
-  /** Frame the particle starts heading home (intro stagger). */
-  start: number;
-  /** Phase for the idle drift during the intro. */
+  /** Phase for the slight curve in each flight path. */
   phase: number;
   home: boolean;
 };
@@ -53,25 +66,40 @@ const HOVER_RADIUS = 46;
 const HOVER_FORCE = 1.1;
 const DRAG_RADIUS = 80;
 const DRAG_GAIN = 0.55;
-const FLOAT_FRAMES = 30; // drift before gathering
-const STAGGER_FRAMES = 40;
 const LOOSE_FRAMES = 40;
 const SOLID_FADE_FRAMES = 30;
 
+// Intro flight
+const FOCAL = 600; // perspective focal length, px
+const EMPTY_FRAMES = 12; // the screen stays empty for a moment
+const STAGGER_FRAMES = 50;
+const FLIGHT_FRAMES = 96;
+const MAX_SPRITE = 14; // px, biggest soft dot while close to the viewer
+
 const GREY_STEPS = 12;
+
+// Quadratic ease-out: gentle enough that the close-up part of the flight stays visible.
+const easeOut = (t: number) => 1 - (1 - t) * (1 - t);
+const smooth = (t: number) => t * t * (3 - 2 * t);
 
 export function createParticleWordmark(opts: WordmarkOptions) {
   const { host, canvas, anchor } = opts;
   const ctx = canvas.getContext("2d");
   if (!ctx) return { destroy() {}, rebuild() {} };
   const c = ctx;
+  const fromFront = opts.introFrom !== "back";
 
   let W = 0;
   let H = 0;
   let dpr = 1;
+  /** Vanishing point of the intro: the centre of the word. */
+  let vpX = 0;
+  let vpY = 0;
   let particles: Particle[] = [];
   /** Particles grouped by grey level so each frame sets fillStyle a few times. */
   let buckets: Particle[][] = [];
+  /** One soft round dot per grey level, for particles still in flight. */
+  let sprites: HTMLCanvasElement[] = [];
   let solidImage: HTMLCanvasElement | null = null;
   let frame = 0;
   let solidity = opts.intro === false ? 1 : 0;
@@ -82,6 +110,45 @@ export function createParticleWordmark(opts: WordmarkOptions) {
   let destroyed = false;
 
   const pointer = { x: -9999, y: -9999, px: -9999, py: -9999, inside: false, down: false, id: -1 };
+
+  function makeSprites() {
+    sprites = Array.from({ length: GREY_STEPS }, (_, level) => {
+      const v = Math.round(((level + 0.5) / GREY_STEPS) * 255);
+      const s = document.createElement("canvas");
+      s.width = s.height = 32;
+      const g = s.getContext("2d");
+      if (g) {
+        const r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+        r.addColorStop(0, `rgba(${v},${v},${v},1)`);
+        r.addColorStop(0.45, `rgba(${v},${v},${v},0.55)`);
+        r.addColorStop(1, `rgba(${v},${v},${v},0)`);
+        g.fillStyle = r;
+        g.fillRect(0, 0, 32, 32);
+      }
+      return s;
+    });
+  }
+
+  /** A start point in 3D for one particle's flight, relative to its home. */
+  function flightStart(): { ox: number; oy: number; oz: number } {
+    const angle = Math.random() * Math.PI * 2;
+    if (fromFront) {
+      // Close to the viewer: magnified, so most begin past the screen edges.
+      const spread = 0.15 + Math.random() * 0.45;
+      return {
+        ox: Math.cos(angle) * W * spread,
+        oy: Math.sin(angle) * H * spread,
+        oz: -FOCAL * (0.55 + Math.random() * 0.3),
+      };
+    }
+    // Far away: shrunk towards the middle of the word.
+    const spread = 0.4 + Math.random() * 1.2;
+    return {
+      ox: Math.cos(angle) * W * spread,
+      oy: Math.sin(angle) * H * spread,
+      oz: FOCAL * (2 + Math.random() * 3),
+    };
+  }
 
   /* ---------- layout and sampling ---------- */
 
@@ -98,6 +165,8 @@ export function createParticleWordmark(opts: WordmarkOptions) {
     const a = anchor.getBoundingClientRect();
     const cx = a.left - rect.left + a.width / 2;
     const cy = a.top - rect.top + a.height / 2;
+    vpX = cx;
+    vpY = cy;
 
     // Draw the word into an offscreen canvas at 1x for sampling, and at dpr
     // for the solid render.
@@ -150,26 +219,28 @@ export function createParticleWordmark(opts: WordmarkOptions) {
         const idx = (y * W + x) * 4;
         if (data[idx + 3] < 140) continue;
         const prev = keepPositions ? old[i] : undefined;
-        const p: Particle = prev
-          ? { ...prev, hx: x, hy: y }
-          : {
-              x: Math.random() * W,
-              y: Math.random() * H,
-              vx: (Math.random() - 0.5) * 1.2,
-              vy: (Math.random() - 0.5) * 1.2,
-              hx: x,
-              hy: y,
-              loose: 0,
-              start: FLOAT_FRAMES + Math.random() * STAGGER_FRAMES,
-              phase: Math.random() * Math.PI * 2,
-              home: false,
-            };
-        if (opts.intro === false && !prev) {
-          p.x = x;
-          p.y = y;
-          p.vx = 0;
-          p.vy = 0;
-          p.home = true;
+        let p: Particle;
+        if (prev) {
+          // Keep where it is; only its home moves. A flight in progress keeps going.
+          p = { ...prev, hx: x, hy: y };
+          if (prev.t >= 1) p.home = false;
+        } else if (opts.intro === false) {
+          p = { x, y, vx: 0, vy: 0, hx: x, hy: y, ox: 0, oy: 0, oz: 0, t: 1, start: 0, loose: 0, phase: 0, home: true };
+        } else {
+          p = {
+            x,
+            y,
+            vx: 0,
+            vy: 0,
+            hx: x,
+            hy: y,
+            ...flightStart(),
+            t: 0,
+            start: frame + EMPTY_FRAMES + Math.random() * STAGGER_FRAMES,
+            loose: 0,
+            phase: Math.random() * Math.PI * 2,
+            home: false,
+          };
         }
         next.push(p);
         const level = Math.min(GREY_STEPS - 1, Math.floor((data[idx] / 256) * GREY_STEPS));
@@ -186,7 +257,6 @@ export function createParticleWordmark(opts: WordmarkOptions) {
     frame++;
     let moving = false;
     let homeCount = 0;
-    const intro = solidity < 1;
 
     const hover = opts.interactive !== false && pointer.inside;
     const dragVX = pointer.down ? pointer.x - pointer.px : 0;
@@ -196,6 +266,20 @@ export function createParticleWordmark(opts: WordmarkOptions) {
     const r2 = radius * radius;
 
     for (const p of particles) {
+      // Intro flight: an eased path from its 3D start point to home.
+      if (p.t < 1) {
+        moving = true;
+        if (frame >= p.start) {
+          p.t = Math.min(1, (frame - p.start) / FLIGHT_FRAMES);
+          if (p.t >= 1) {
+            p.x = p.hx;
+            p.y = p.hy;
+            p.vx = p.vy = 0;
+          }
+        }
+        continue;
+      }
+
       let forced = false;
       // Pointer forces
       if (hover) {
@@ -217,15 +301,8 @@ export function createParticleWordmark(opts: WordmarkOptions) {
         }
       }
 
-      // Spring home (ramps in during the intro, weak while loose)
+      // Spring home, weak for a while after being dragged
       let k = SPRING;
-      if (frame < p.start) {
-        k = 0;
-        p.vx += Math.cos(frame * 0.05 + p.phase) * 0.03;
-        p.vy += Math.sin(frame * 0.04 + p.phase) * 0.03;
-      } else if (intro) {
-        k = SPRING * Math.min(1, (frame - p.start) / 45);
-      }
       if (p.loose > 0) {
         k *= 0.12;
         p.loose--;
@@ -250,7 +327,7 @@ export function createParticleWordmark(opts: WordmarkOptions) {
         p.home = false;
         // A particle held still by a parked cursor is not "moving": the loop
         // may sleep and the frame stays as drawn.
-        if (speed > 0.03 || p.loose > 0 || frame < p.start) moving = true;
+        if (speed > 0.03 || p.loose > 0) moving = true;
       }
     }
 
@@ -269,6 +346,32 @@ export function createParticleWordmark(opts: WordmarkOptions) {
     return moving || pointer.down;
   }
 
+  /** Draw one particle that is still flying in, with perspective. */
+  function drawFlying(p: Particle, level: number) {
+    if (frame < p.start) return; // not born yet: the screen stays empty
+    const e = easeOut(p.t);
+    const rest = 1 - e;
+    // A slight curve so the paths don't look ruled.
+    const curve = Math.sin(p.t * Math.PI) * 18;
+    const wx = p.hx + p.ox * rest + Math.cos(p.phase) * curve;
+    const wy = p.hy + p.oy * rest + Math.sin(p.phase) * curve;
+    const wz = p.oz * rest;
+    const scale = FOCAL / (FOCAL + wz);
+    const sx = vpX + (wx - vpX) * scale;
+    const sy = vpY + (wy - vpY) * scale;
+    if (sx < -MAX_SPRITE || sy < -MAX_SPRITE || sx > W + MAX_SPRITE || sy > H + MAX_SPRITE) return;
+    // Fade in out of nothing; dots very close to the viewer stay faint.
+    let alpha = smooth(Math.min(1, p.t / 0.2));
+    if (scale > 1) alpha *= Math.min(1, 1.8 / scale);
+    const size = Math.min(MAX_SPRITE, Math.max(DOT, DOT * scale * 1.6));
+    c.globalAlpha = alpha;
+    if (size <= DOT * 1.2) {
+      c.fillRect(sx, sy, DOT, DOT);
+    } else {
+      c.drawImage(sprites[level], sx - size / 2, sy - size / 2, size, size);
+    }
+  }
+
   function draw() {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, W, H);
@@ -285,18 +388,23 @@ export function createParticleWordmark(opts: WordmarkOptions) {
       c.globalCompositeOperation = "source-over";
     }
 
-    // Particles: loose ones at full strength, settled ones fade as the word
-    // turns solid.
+    // Particles: flying ones with depth, loose ones at full strength, settled
+    // ones fade as the word turns solid.
     for (let level = 0; level < buckets.length; level++) {
       const bucket = buckets[level];
       if (!bucket.length) continue;
       const v = Math.round(((level + 0.5) / GREY_STEPS) * 255);
       c.fillStyle = `rgb(${v},${v},${v})`;
-      c.globalAlpha = 1;
-      for (const p of bucket) if (!p.home) c.fillRect(p.x, p.y, DOT, DOT);
-      if (solidity < 1) {
-        c.globalAlpha = 1 - solidity;
-        for (const p of bucket) if (p.home) c.fillRect(p.x, p.y, DOT, DOT);
+      for (const p of bucket) {
+        if (p.t < 1) {
+          drawFlying(p, level);
+        } else if (!p.home) {
+          c.globalAlpha = 1;
+          c.fillRect(p.x, p.y, DOT, DOT);
+        } else if (solidity < 1) {
+          c.globalAlpha = 1 - solidity;
+          c.fillRect(p.x, p.y, DOT, DOT);
+        }
       }
     }
     c.globalAlpha = 1;
@@ -384,8 +492,8 @@ export function createParticleWordmark(opts: WordmarkOptions) {
         p.x = p.hx;
         p.y = p.hy;
         p.vx = p.vy = 0;
+        p.t = 1;
         p.home = true;
-        p.start = 0;
       }
       solidity = 1;
       draw();
@@ -397,6 +505,7 @@ export function createParticleWordmark(opts: WordmarkOptions) {
     if (visible) wake();
   });
 
+  makeSprites();
   build(false);
   draw();
   if (opts.intro === false) {

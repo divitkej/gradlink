@@ -7,7 +7,9 @@ import { createParticleWordmark } from "./wordmarkParticles";
 /**
  * ParticleWordmark · the "GradLeap" word on the opening screen.
  *
- * Particles drift in and gather into the word, which then turns solid.
+ * The screen starts empty; particles fade in out of nothing and fly in
+ * through depth (from in front of the screen unless `introFrom` says
+ * "back") to gather into the word, which then turns solid.
  * Hovering breaks a small patch back into particles; pressing and dragging
  * pushes them around (a finger on the word does the same on phones).
  * With reduced motion the solid word shows at once and does not react.
@@ -20,11 +22,14 @@ export default function ParticleWordmark({
   hostRef,
   fontSize,
   height,
+  introFrom = "front",
   onSolid,
 }: {
   hostRef: RefObject<HTMLElement | null>;
   fontSize: number;
   height: number;
+  /** Where the intro particles fly in from: near the viewer, or far behind the screen. */
+  introFrom?: "front" | "back";
   /** Called once the word has turned solid (or at once with reduced motion). */
   onSolid?: () => void;
 }) {
@@ -36,9 +41,11 @@ export default function ParticleWordmark({
   // Latest values for the engine without restarting it (a restart replays the intro).
   const sizeRef = useRef(fontSize);
   const solidRef = useRef(onSolid);
+  const fromRef = useRef(introFrom);
   useEffect(() => {
     sizeRef.current = fontSize;
     solidRef.current = onSolid;
+    fromRef.current = introFrom;
   });
 
   useEffect(() => {
@@ -70,6 +77,7 @@ export default function ParticleWordmark({
         anchor: a,
         fontSize: () => sizeRef.current,
         intro: !reduce,
+        introFrom: fromRef.current,
         interactive: !reduce,
         onSolid: () => solidRef.current?.(),
       });

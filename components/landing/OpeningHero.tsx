@@ -113,7 +113,7 @@ export default function OpeningHero() {
           padding: "0 24px",
         }}
       >
-        {/* Wordmark: particles gather into the word, then it turns solid.
+        {/* Wordmark: particles fly in out of nothing, gather into the word, then it turns solid.
             Hover breaks a patch into particles; drag pushes them around. */}
         <div style={{ position: "relative", width: "min(640px, 92vw)", marginBottom: 30 }}>
           <DimPatch inset="-24px -48px" />
