@@ -91,7 +91,7 @@ export function createNetworkField(
       vy: Math.sin(a) * speed,
       ox: 0,
       oy: 0,
-      r: hub ? 4 : 1 + rand() * 0.9,
+      r: hub ? 4 : 1.1 + rand() * 1,
       hub,
       flash: 0,
     };
@@ -107,9 +107,9 @@ export function createNetworkField(
     canvas.height = Math.round(nh * dpr);
     link = Math.max(120, Math.min(190, nw * 0.135));
 
-    // About one node per 7,000 square px on a laptop (~130), a little denser
-    // on a phone (~55) so the narrow screen still reads as a network.
-    const want = Math.max(40, Math.min(150, Math.round((nw * nh) / (phone ? 6000 : 7000))));
+    // About one node per 5,000 square px on a laptop (~185), a little denser
+    // on a phone (~75) so the narrow screen still reads as a network.
+    const want = Math.max(50, Math.min(200, Math.round((nw * nh) / (phone ? 4500 : 5000))));
     if (nodes.length && w && h) {
       const sx = nw / w;
       const sy = nh / h;
@@ -249,7 +249,7 @@ export function createNetworkField(
     }
     ctx.lineWidth = 1;
     for (let b = 0; b < LINE_BUCKETS; b++) {
-      ctx.strokeStyle = `rgba(${LINE},${(0.09 + (b / LINE_BUCKETS) * 0.44).toFixed(3)})`;
+      ctx.strokeStyle = `rgba(${LINE},${(0.11 + (b / LINE_BUCKETS) * 0.52).toFixed(3)})`;
       ctx.stroke(paths[b]);
     }
 
@@ -292,7 +292,7 @@ export function createNetworkField(
       const f = fade[i];
       if (n.hub) {
         const glow = n.flash * n.flash;
-        ctx.strokeStyle = `rgba(${RING},${((0.7 + 0.3 * glow) * f).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(${RING},${((0.82 + 0.18 * glow) * f).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(x, y, n.r + glow * 1.5, 0, Math.PI * 2);
         ctx.stroke();
@@ -302,12 +302,12 @@ export function createNetworkField(
           ctx.arc(x, y, n.r + 3 + (1 - n.flash) * 6, 0, Math.PI * 2);
           ctx.stroke();
         }
-        ctx.fillStyle = `rgba(${DOT},${(0.85 * f).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${DOT},${(0.95 * f).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(x, y, 1.1, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        ctx.fillStyle = `rgba(${DOT},${(0.78 * f).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${DOT},${(0.9 * f).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(x, y, n.r, 0, Math.PI * 2);
         ctx.fill();
