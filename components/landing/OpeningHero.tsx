@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import ShaderBackground from "../ui/shader-background";
 import HeroBackground from "./HeroBackground";
-import NetworkBackground from "./NetworkBackground";
 import ParticleWordmark from "./ParticleWordmark";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -27,8 +27,8 @@ function DimPatch({ inset }: { inset: string }) {
 export default function OpeningHero() {
   const reduce = useReducedMotion();
 
-  // The wordmark gathers from particles and turns solid; the network
-  // background fades in after that and keeps moving. The tagline and scroll cue show from the
+  // The wordmark gathers from particles and turns solid; the plasma
+  // background fades in after that. The tagline and scroll cue show from the
   // first frame so the screen is never empty while the word forms.
   const section = useRef<HTMLElement>(null);
   const [bgOn, setBgOn] = useState(false);
@@ -83,7 +83,7 @@ export default function OpeningHero() {
             transition={{ duration: 2.2, ease: EASE }}
             style={{ position: "absolute", inset: 0 }}
           >
-            <NetworkBackground />
+            <ShaderBackground />
           </motion.div>
         )}
       </div>
