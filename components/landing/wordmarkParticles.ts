@@ -84,6 +84,7 @@ const SHOW_FULL = 4;
 
 // Intro flight
 const FOCAL = 600; // perspective focal length, px
+const OPTICAL_SHIFT = 0.03; // share of the word's width to move it right (see build)
 const EMPTY_FRAMES = 12; // the screen stays empty for a moment
 const STAGGER_FRAMES = 50;
 const FLIGHT_FRAMES = 96;
@@ -218,7 +219,9 @@ export function createParticleWordmark(opts: WordmarkOptions) {
       const total = grad.width + leap.width;
       const asc = grad.actualBoundingBoxAscent;
       const desc = Math.max(grad.actualBoundingBoxDescent, leap.actualBoundingBoxDescent);
-      const x0 = cx - total / 2;
+      // Optical centring: "Grad" is bright and "Leap" fades to grey, so the word's visual
+      // weight sits left of its box. Nudge it right a little so it reads as centred.
+      const x0 = cx - total / 2 + total * OPTICAL_SHIFT;
       const y = cy + (asc - desc) / 2;
       o.fillStyle = "#F5F5F5";
       o.fillText("Grad", x0, y);

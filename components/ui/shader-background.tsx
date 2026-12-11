@@ -74,8 +74,11 @@ const fsSource = `
     float horizontalFade = 1.0 - (cos(uv.x * 6.28) * 0.5 + 0.5);
     float verticalFade = 1.0 - (cos(uv.y * 6.28) * 0.5 + 0.5);
 
-    space.y += random(space.x * warpFrequency + iTime * warpSpeed) * warpAmplitude * (0.5 + horizontalFade);
-    space.x += random(space.y * warpFrequency + iTime * warpSpeed + 2.0) * warpAmplitude * horizontalFade;
+    // Mirror the pattern about the vertical centre line so the waves sit evenly behind the
+    // centred word. sqrt(x*x + 1.0) is |x| with the fold at the centre rounded off.
+    float mirroredX = sqrt(space.x * space.x + 1.0);
+    space.y += random(mirroredX * warpFrequency + iTime * warpSpeed) * warpAmplitude * (0.5 + horizontalFade);
+    mirroredX += random(space.y * warpFrequency + iTime * warpSpeed + 2.0) * warpAmplitude * horizontalFade;
 
     vec4 lines = vec4(0.0);
     vec4 bgColor1 = vec4(0.02, 0.02, 0.02, 1.0);
@@ -84,22 +87,23 @@ const fsSource = `
     for(int l = 0; l < linesPerGroup; l++) {
       float normalizedLineIndex = float(l) / float(linesPerGroup);
       float offsetTime = iTime * offsetSpeed;
-      float offsetPosition = float(l) + space.x * offsetFrequency;
+      float offsetPosition = float(l) + mirroredX * offsetFrequency;
       float rand = random(offsetPosition + offsetTime) * 0.5 + 0.5;
       float halfWidth = mix(minLineWidth, maxLineWidth, rand * horizontalFade) / 2.0;
       float offset = random(offsetPosition + offsetTime * (1.0 + normalizedLineIndex)) * mix(minOffsetSpread, maxOffsetSpread, horizontalFade);
-      float linePosition = getPlasmaY(space.x, horizontalFade, offset);
+      float linePosition = getPlasmaY(mirroredX, horizontalFade, offset);
       float line = drawSmoothLine(linePosition, halfWidth, space.y) / 2.0 + drawCrispLine(linePosition, halfWidth * 0.15, space.y);
 
       float circleX = mod(float(l) + iTime * lineSpeed, 25.0) - 12.0;
       vec2 circlePosition = vec2(circleX, getPlasmaY(circleX, horizontalFade, offset));
-      float circle = drawCircle(circlePosition, 0.01, space) * 4.0;
+      float circle = drawCircle(circlePosition, 0.01, vec2(mirroredX, space.y)) * 4.0;
 
       line = line + circle;
       lines += line * lineColor * rand;
     }
 
-    fragColor = mix(bgColor1, bgColor2, uv.x);
+    // Lightest in the middle, darker at both edges, so the glow sits behind the word.
+    fragColor = mix(bgColor1, bgColor2, 1.0 - abs(uv.x - 0.5) * 2.0);
     fragColor *= verticalFade;
     fragColor.a = 1.0;
     fragColor += lines * 0.75;
