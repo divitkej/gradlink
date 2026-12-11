@@ -65,17 +65,22 @@ const DOT = 1.9; // particle size
 const SPRING = 0.08;
 const DAMPING = 0.61;
 const POINTER_EASE = 0.3; // the force field follows the pointer this much per frame
-const PRESS_IN = 0.1; // how fast the push builds up when a finger touches
+const PRESS_IN = 0.14; // how fast the push builds up when a finger touches
 const PRESS_OUT = 0.22; // and how fast it lets go on release
 // Pointer reach is a share of the word size, so it stays local on phones too.
 const HOVER_REACH = 0.42; // hover breaks a patch about this wide (x word size)
 const HOVER_FORCE = 1.5;
 const DRAG_REACH = 0.3; // a finger or pressed cursor clears a smaller, firmer patch
 const DRAG_FORCE = 3.5;
-const DRAG_CARRY = 0.18; // how much the drag direction carries particles along
+const DRAG_CARRY = 0.1; // how much the drag direction carries particles along
 const MAX_OFFSET = 0.55; // furthest a particle can be pushed from home (x word size)
 const LOOSE_FRAMES = 10; // after a drag the spring eases back in over this long
 const SOLID_FADE_FRAMES = 30;
+// A particle nudged less than SHOW_FROM px still reads as part of the solid
+// word; it fades fully into a separate dot by SHOW_FULL px. Without this, a
+// light touch turns whole letters into a grid of dots in their own shape.
+const SHOW_FROM = 0.8;
+const SHOW_FULL = 4;
 
 // Intro flight
 const FOCAL = 600; // perspective focal length, px
@@ -110,6 +115,13 @@ export function createParticleWordmark(opts: WordmarkOptions) {
   /** One soft round dot per grey level, for particles still in flight. */
   let sprites: HTMLCanvasElement[] = [];
   let solidImage: HTMLCanvasElement | null = null;
+  /**
+   * For each particle, the patch of the solid word to clear while it is away
+   * (x, y, w, h). It reaches into empty neighbouring cells too, because the
+   * letter edges there hold pixels no particle was sampled from; without this
+   * a faint outline of the letters stays behind when the particles move off.
+   */
+  let holes = new Float32Array(0);
   let frame = 0;
   let solidity = opts.intro === false ? 1 : 0;
   let solidFired = false;
@@ -265,6 +277,25 @@ export function createParticleWordmark(opts: WordmarkOptions) {
       }
     }
     particles = next;
+
+    const cols = Math.ceil(W / GAP);
+    const rows = Math.ceil(H / GAP);
+    const filled = new Uint8Array(cols * rows);
+    for (const q of next) filled[(q.hy / GAP) * cols + q.hx / GAP] = 1;
+    const empty = (c: number, r: number) => c < 0 || r < 0 || c >= cols || r >= rows || !filled[r * cols + c];
+    holes = new Float32Array(next.length * 4);
+    next.forEach((q, n) => {
+      const c = q.hx / GAP;
+      const r = q.hy / GAP;
+      const left = empty(c - 1, r) ? GAP : 0.5;
+      const right = empty(c + 1, r) ? GAP : 0.5;
+      const up = empty(c, r - 1) ? GAP : 0.5;
+      const down = empty(c, r + 1) ? GAP : 0.5;
+      holes[n * 4] = q.hx - left;
+      holes[n * 4 + 1] = q.hy - up;
+      holes[n * 4 + 2] = GAP + left + right;
+      holes[n * 4 + 3] = GAP + up + down;
+    });
   }
 
   /* ---------- simulation ---------- */
@@ -324,8 +355,14 @@ export function createParticleWordmark(opts: WordmarkOptions) {
           // to the firmer drag push as the press builds up. Only a little carry
           // in the drag direction, so the rest of the word stays where it is.
           const push = HOVER_FORCE + (DRAG_FORCE - HOVER_FORCE) * press;
-          p.vx += (dx / d) * f * push + (dragging ? dragVX * DRAG_CARRY * f * press : 0);
-          p.vy += (dy / d) * f * push + (dragging ? dragVY * DRAG_CARRY * f * press : 0);
+          // Turn each particle's push a little to one side (its own fixed
+          // amount), so particles straight ahead of a moving finger scatter
+          // instead of lining up into a streak along its path.
+          const tw = Math.sin(p.phase) * 0.4;
+          const ux = dx / d - (dy / d) * tw;
+          const uy = dy / d + (dx / d) * tw;
+          p.vx += ux * f * push + (dragging ? dragVX * DRAG_CARRY * f * press : 0);
+          p.vy += uy * f * push + (dragging ? dragVY * DRAG_CARRY * f * press : 0);
           if (pointer.down) p.loose = LOOSE_FRAMES;
         }
       }
@@ -416,6 +453,14 @@ export function createParticleWordmark(opts: WordmarkOptions) {
     }
   }
 
+  /** How far a particle shows as its own dot rather than part of the word, 0..1. */
+  function shown(p: Particle, full = SHOW_FULL) {
+    const off = Math.abs(p.x - p.hx) + Math.abs(p.y - p.hy);
+    if (off <= SHOW_FROM) return 0;
+    if (off >= full) return 1;
+    return smooth((off - SHOW_FROM) / (full - SHOW_FROM));
+  }
+
   function draw() {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, W, H);
@@ -428,7 +473,18 @@ export function createParticleWordmark(opts: WordmarkOptions) {
       c.drawImage(solidImage, 0, 0);
       c.restore();
       c.globalCompositeOperation = "destination-out";
-      for (const p of particles) if (!p.home) c.fillRect(p.hx - 0.5, p.hy - 0.5, GAP + 1, GAP + 1);
+      for (let n = 0; n < particles.length; n++) {
+        const p = particles[n];
+        if (p.home) continue;
+        // The word clears a little more slowly than the dot appears, so a
+        // particle moving off never leaves a darker square behind it.
+        const a = shown(p, SHOW_FULL * 1.6);
+        if (a <= 0) continue;
+        c.globalAlpha = a;
+        const h = n * 4;
+        c.fillRect(holes[h], holes[h + 1], holes[h + 2], holes[h + 3]);
+      }
+      c.globalAlpha = 1;
       c.globalCompositeOperation = "source-over";
     }
 
@@ -443,7 +499,9 @@ export function createParticleWordmark(opts: WordmarkOptions) {
         if (p.t < 1) {
           drawFlying(p, level);
         } else if (!p.home) {
-          c.globalAlpha = 1;
+          const a = Math.max(shown(p), 1 - solidity);
+          if (a <= 0) continue;
+          c.globalAlpha = a;
           c.fillRect(p.x, p.y, DOT, DOT);
         } else if (solidity < 1) {
           c.globalAlpha = 1 - solidity;
