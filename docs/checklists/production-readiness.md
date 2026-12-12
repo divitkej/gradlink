@@ -6,7 +6,7 @@ Production configuration and the launch verdict as of 2026-12-05. Update this fi
 
 The code is in good shape. All 68 end-to-end journeys pass with the restricted database role, the 28 unit tests pass, the build fits the Free plan, and there are no Critical security findings. Launch is still blocked by:
 
-1. **The live site runs as the database owner role** (High). The fix is ready: owner action 4.
+1. ~~The live site runs as the database owner role~~ Fixed on 2026-12-11 (owner action 4).
 2. **No confirm email has been seen arriving** in a real inbox. If it fails, nobody can sign up. Owner actions 1 and 2.
 3. **The core QR flow has never run on real phones.** Owner actions 10 and 11.
 4. **Launch claims that over-promise** ("No contract lock-in" contradicts the Terms). Owner decision 15.
@@ -22,7 +22,7 @@ The code is in good shape. All 68 end-to-end journeys pass with the restricted d
 | Build | Next.js 16 with `@opennextjs/cloudflare`; Worker bundle 1,892.76 KiB gzip of 3,072 KiB | Dry run, 2026-12-05 |
 | Deploys | GitHub Actions on `main` only: `npm run check` (typecheck, lint, unit tests), migrate with `NEON_MIGRATE_URL`, deploy, health check | `.github/workflows/deploy.yml` |
 | Database | Neon project `Gradlink` (`plain-tooth-17985241`), Singapore, Postgres 18, branch `production`, database `neondb`, Free plan | Neon, 2026-12-05 |
-| Database role used by the site | `neondb_owner` | **FAIL**: must be `gradlink_app` (action 4) |
+| Database role used by the site | `gradlink_app` | PASS, switched on 2026-12-11 (action 4) |
 | Restore window | 6 hours | Owner decision (action 15m) |
 | File storage | KV namespace `UPLOADS` | `wrangler.jsonc` |
 | Worker vars | `APP_URL=https://gradleap.online`, `EMAIL_FROM=GradLeap <contact@gradleap.online>` | `wrangler.jsonc` |
@@ -56,8 +56,8 @@ The go-live brief's criteria, unchanged. "Local" means the local server against 
 | Attendance | Recorded correctly | PASS (local) | e2e 49, 50, 55; on phones: action 10 |
 | Passport | Updates correctly | PASS (local) | e2e 51 |
 | Scoring | Correct and server-controlled | PASS | Unit tests; e2e 26, 51, 52 |
-| Security | No unresolved Critical or High | **FAIL** | S1 and S2 (High), both owner actions |
-| Test accounts | Approved cleanup completed | REQUIRES MY ACTION | Script tested on a copy: actions 5, 6 |
+| Security | No unresolved Critical or High | **FAIL** | S2 (High), owner action 7. S1 fixed on 2026-12-11 |
+| Test accounts | Approved cleanup completed | PASS for the 4 accounts (2026-12-10); 8 orphaned rows remain | S14 |
 | Secrets | No known exposed active credentials | **FAIL** until revoked | 21st.dev key: action 7 |
 | Performance | No critical performance issue | PASS (bundle, response times); phone REQUIRES MY ACTION | Action 12 |
 | Responsive design | Public and signed-in pages work on mobile | PASS from 360 px (emulated); 320 px Low issues; real devices REQUIRES MY ACTION | Actions 10 to 12 |

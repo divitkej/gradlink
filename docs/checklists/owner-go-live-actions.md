@@ -78,6 +78,7 @@ Deploying the code changes on branch `claude/gracious-curie-ncb7n8` (scanner fix
 
 ## 4. Switch the database to `gradlink_app`
 
+- **Status.** Done by Claude on 2026-12-11 (`security-remediation.md`, S1). The steps below are kept for a future password change.
 - **Why.** The live site connects as `neondb_owner`, which can drop tables and create roles (`security-remediation.md`, S1). `gradlink_app` can only read and write rows. The whole app passed all 68 journeys with only `gradlink_app`'s privileges on the test branch.
 - **Where.** Neon console, project `Gradlink`, branch `production`; a terminal in the repository with Wrangler signed in to the `divitkej` Cloudflare account.
 - **Steps.**
@@ -131,6 +132,7 @@ Deploying the code changes on branch `claude/gracious-curie-ncb7n8` (scanner fix
 
 ## 6. Run the test-account cleanup
 
+- **Status.** The four accounts were deleted by Claude on 2026-12-10. The script below now refuses, because it expects them to exist. The eight orphaned rows remain (`security-remediation.md`, S14).
 - **Why.** 4 of the 6 production accounts are `example.com` test accounts from October, and 8 more `example.com` role rows have no account. 20 rows in all: 4 profiles, 4 credentials, 4 role rows, 8 orphans. None of them registered for an event, scanned, messaged, requested a domain or paid. The two real accounts are not touched.
 - **Where.** Neon SQL Editor, project `Gradlink`, branch `production`.
 - **Steps.**

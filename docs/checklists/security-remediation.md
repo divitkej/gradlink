@@ -6,7 +6,7 @@ Security findings from the go-live review on 2026-12-05, with severity, impact, 
 
 | # | Finding | Severity | Status |
 |---|---|---|---|
-| S1 | The live site connects to the database as the owner role | High | REQUIRES MY ACTION |
+| S1 | The live site connects to the database as the owner role | High | FIXED on 2026-12-11 |
 | S2 | A 21st.dev API key sits in the public git history | High until revoked | REQUIRES MY ACTION |
 | S3 | The QR scanner opened any code or link it was given | Medium | FIXED (not deployed) |
 | S4 | DMARC is `p=none`, so mail pretending to be `gradleap.online` is not refused | Medium | REQUIRES MY ACTION |
@@ -19,9 +19,9 @@ Security findings from the go-live review on 2026-12-05, with severity, impact, 
 | S11 | The Privacy Policy names Cloudflare Web Analytics, which the live site does not load | Low (accuracy) | REQUIRES MY ACTION (decision) |
 | S12 | Production `AUTH_SECRET` cannot be shown to differ from local copies | Low | REQUIRES MY ACTION (optional rotation) |
 | S13 | CSP allows inline scripts and styles | Low | Accepted (Next.js needs it) |
-| S14 | Four test accounts and eight orphaned rows in production | Low (data hygiene) | REQUIRES MY ACTION (script ready and tested) |
+| S14 | Four test accounts and eight orphaned rows in production | Low (data hygiene) | Accounts deleted on 2026-12-10; the eight orphaned rows remain |
 
-No Critical findings. Two High findings remain, and both need the owner (S1 and S2).
+No Critical findings. One High finding remains, and it needs the owner (S2). S1 was fixed on 2026-12-11.
 
 ## Findings
 
@@ -31,7 +31,7 @@ No Critical findings. Two High findings remain, and both need the owner (S1 and 
 - **Impact.** Any bug that lets a request reach SQL it should not (none is known: every query is parameterised) could drop tables, read every table or create roles.
 - **Fix.** Switch the Worker's `DATABASE_URL` secret to the pooled `gradlink_app` connection string. `gradlink_app` already exists on `production` with only SELECT, INSERT, UPDATE and DELETE on all tables, no TRUNCATE, no CREATE, and default privileges for future tables.
 - **Verified so far.** The whole app ran on the test branch as `e2e_app`, a role that only inherits `gradlink_app`, and passed all 68 journeys and the UI sweep: the app needs nothing the restricted role lacks. Migrations keep using `NEON_MIGRATE_URL` (owner) in the deploy workflow, so they are unaffected.
-- **Still to verify.** After the owner switches the secret: `pg_stat_activity` shows `gradlink_app`, and `/api/health` says the database is connected. Claude can run both checks. Steps: `owner-go-live-actions.md`, action 4.
+- **Fixed on 2026-12-11.** The Worker's `DATABASE_URL` secret was set to the pooled `gradlink_app` connection string with `npx wrangler secret put DATABASE_URL`, after checking that the role can log in, has the four row privileges on all 35 tables and is refused create and truncate. `/api/health` says the database is connected, a failed sign-in writes its rate-limit row, and `pg_stat_activity` shows no owner-role connection from the site. The site talks to Neon over HTTP, so its queries are too short to appear there; the Worker version from the secret change serving all traffic is the proof that it uses the new login.
 
 ### S2. 21st.dev API key in public git history (High until revoked)
 
@@ -90,6 +90,7 @@ No Critical findings. Two High findings remain, and both need the owner (S1 and 
 ### S14. Test accounts and orphaned rows in production (Low)
 
 - 4 `example.com` accounts (2 colleges, 1 student, 1 company, created 2026-10-06 in testing) with no event activity, plus 8 orphaned `example.com` role rows from September and October. 20 rows in all: 4 profiles, 4 credentials, 4 role rows, 8 orphans. The two real accounts are untouched by the script. Owner action 6 holds the script, which passed a dry run, a real run and a refused re-run on the test branch.
+- **2026-12-10.** The four accounts, their four role rows and their logins were deleted in one transaction on production. Still open: the eight orphaned `example.com` role rows (2 students, 1 company, 5 colleges, none linked to an account). The action 6 script now refuses, because it expects the four accounts to be there; the orphans need their own delete.
 
 ## Already sound (re-checked today)
 
