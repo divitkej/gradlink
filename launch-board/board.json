@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10",
+  "updated": "2026-12-15",
   "totals": {
     "total": 199,
     "done": 176,
@@ -498,7 +498,7 @@
       "section": "Needs doing outside the code (before launch)",
       "line": 56,
       "title": "Account verification",
-      "detail": "Sign-up now refuses personal, throwaway and test addresses for every role; a college gives an example of its students' email at sign-up, and students can only sign up on that student domain once the owner approves it at `/admin/colleges`, and an approved college domain cannot register as an employer (`lib/server/email-domains.ts`, `lib/server/college-domains.ts`, in \"Restrict sign-up to campus and company email domains\"). A college can only create events once its student domain is approved (owner addresses are exempt), in \"Let colleges create events only once their student domain is approved\" (`lib/server/rpc.ts`). Email now goes through Resend and is switched on (checked on 2026-11-11). Still open: one real confirm email arrives (`launch.md`, verify live: a confirm email and a reset email arrive).",
+      "detail": "Sign-up accepts any address for every role, personal ones like Gmail, Outlook, Yahoo and iCloud included, and refuses only throwaway inboxes and reserved test domains; every new account still confirms its email before it can sign in (`lib/server/email-domains.ts`, `lib/server/college-domains.ts`, in \"Allow any email domain at sign-up for every account type\", which replaced \"Restrict sign-up to campus and company email domains\"). A college still gives an example of its students' email at sign-up, and the owner approves that domain at `/admin/colleges`. A college can only create events once its student domain is approved (owner addresses are exempt), in \"Let colleges create events only once their student domain is approved\" (`lib/server/rpc.ts`). Email now goes through Resend and is switched on (checked on 2026-11-11). Still open: one real confirm email arrives (`launch.md`, verify live: a confirm email and a reset email arrive).",
       "state": "verify",
       "doneIn": null,
       "phase": "3",
@@ -1146,7 +1146,7 @@
       "section": "Owner actions before deploying",
       "line": 34,
       "title": "Set `ADMIN_EMAILS`, then sign up with that email straight away",
-      "detail": "`npx wrangler secret put ADMIN_EMAILS` with your email. Sign-up now only accepts campus and company domains, and emails in `ADMIN_EMAILS` skip that rule, so a personal address can only register once it is listed. Sign up right after setting it, so nobody else can register that address and see the owner pages. Checked on 2026-10-29: `ADMIN_EMAILS` is set on the Worker. Account email is on now, so any other address added to `ADMIN_EMAILS` later has to confirm its email before it can sign in. Set on 2026-12-10 to the owner's two addresses, both of which already had confirmed accounts in the production database; from \"Lock /admin to the owner on the server and cap uploads per account\" on, `/admin` answers 404 to every other account. Done on 2026-12-10, no commit (Cloudflare secret)",
+      "detail": "`npx wrangler secret put ADMIN_EMAILS` with your email. Emails in `ADMIN_EMAILS` skip the sign-up email rules (since \"Allow any email domain at sign-up for every account type\" those refuse only throwaway inboxes and reserved test domains). Sign up right after setting it, so nobody else can register that address and see the owner pages. Checked on 2026-10-29: `ADMIN_EMAILS` is set on the Worker. Account email is on now, so any other address added to `ADMIN_EMAILS` later has to confirm its email before it can sign in. Set on 2026-12-10 to the owner's two addresses, both of which already had confirmed accounts in the production database; from \"Lock /admin to the owner on the server and cap uploads per account\" on, `/admin` answers 404 to every other account. Done on 2026-12-10, no commit (Cloudflare secret)",
       "state": "done",
       "doneIn": null,
       "phase": "5",

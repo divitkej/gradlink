@@ -4,7 +4,7 @@
 
 ![Launch progress](progress.svg)
 
-**176 of 199 done (88%).** 0 in progress, 23 left. Checklists last changed 2026-12-10.
+**176 of 199 done (88%).** 0 in progress, 23 left. Checklists last changed 2026-12-15.
 
 Open the interactive version: download [`index.html`](index.html) and open it in a browser.
 
@@ -355,7 +355,7 @@ Nothing is in progress right now. Open a pull request that ticks an item, or put
 - [ ] **Opening hero on a low-end phone** · Landing page · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/landing-page.md?plain=1#L63)<br><sub>WebGL shader background plus canvas particle text. Now pauses when scrolled past or the tab is hidden, and renders at 1x on phones (4x fewer pixels). The test machine has no GPU… · id `landing-page/opening-hero-on-a-low-end-phone`</sub>
 - [ ] **Link preview card** · Landing page · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/landing-page.md?plain=1#L65)<br><sub>Share image regenerated with the graduation-cap logo (`app/opengraph-image.png`, source `docs/brand/opengraph-image.tsx`, in "Replace the G logo with a graduation cap");… · id `landing-page/link-preview-card`</sub>
 - [ ] **Two-account run on real phones** · Student dashboard · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/student-dashboard.md?plain=1#L93)<br><sub>Student books a full session, organiser marks attendance, student sees the passport stop and score change. Verify live · id `student-dashboard/two-account-run-on-real-phones`</sub>
-- [ ] **Account verification** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L56)<br><sub>Sign-up now refuses personal, throwaway and test addresses for every role; a college gives an example of its students' email at sign-up, and students can only sign up on that… · id `security/account-verification`</sub>
+- [ ] **Account verification** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L56)<br><sub>Sign-up accepts any address for every role, personal ones like Gmail, Outlook, Yahoo and iCloud included, and refuses only throwaway inboxes and reserved test domains; every new… · id `security/account-verification`</sub>
 - [ ] **Verify live: QR scanner camera on a phone** · Security · [source](https://github.com/divitkej/gradlink/blob/main/docs/checklists/security.md?plain=1#L60)<br><sub>Open the scanner on a real phone, allow the camera, and scan an event QR code. · id `security/verify-live-qr-scanner-camera-on`</sub>
 
 ### Parked by decision (1)
