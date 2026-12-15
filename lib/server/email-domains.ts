@@ -1,8 +1,13 @@
 /**
- * Email domains nobody can sign up with: personal mailboxes, throwaway
- * inboxes and reserved test domains. Students, employers and colleges must
- * each use their institution's or company's own address, so the directory
- * stays tied to real organisations.
+ * Email domain lists.
+ *
+ * Sign-up: any address works, personal (Gmail, Outlook, Yahoo, iCloud...),
+ * university or company, except throwaway inboxes and reserved test domains
+ * (isThrowawayDomain), which can't receive a lasting confirmation email.
+ *
+ * Personal mailboxes are listed only so a college's students' email domain
+ * (the one the owner approves at /admin/colleges before the college can
+ * create events) is an institution's own domain, never gmail.com and the like.
  */
 const PERSONAL = [
   // Global webmail
@@ -42,10 +47,9 @@ export function domainWithin(domain: string, parent: string): boolean {
   return domain === parent || domain.endsWith(`.${parent}`);
 }
 
-/** Personal, throwaway or reserved, including their subdomains. */
 /**
- * Throwaway and reserved domains only. Alumni mentors may use a personal
- * address (their student email has usually stopped working), but not these.
+ * Throwaway and reserved domains, including their subdomains. The only email
+ * domains sign-up refuses, for every account type.
  */
 export function isThrowawayDomain(domain: string): boolean {
   if (!domain) return true;
@@ -53,6 +57,11 @@ export function isThrowawayDomain(domain: string): boolean {
   return labels.some((_, i) => THROWAWAY.has(labels.slice(i).join(".")));
 }
 
+/**
+ * Personal, throwaway or reserved, including their subdomains: not an
+ * institution's own domain. Used for a college's students' email domain, not
+ * for sign-up.
+ */
 export function isBlockedDomain(domain: string): boolean {
   if (!domain) return true;
   const labels = domain.split(".");

@@ -19,7 +19,8 @@
  * In development no email is sent: the server prints each message, link
  * included, and this script reads the link from that log. ADMIN_EMAILS in
  * .dev.vars must hold owner@gltest-admin.dev. Every account it creates is on a
- * gltest-*.dev domain and is deleted at the end.
+ * gltest-*.dev domain, or is a gltest-<run>-... address on a personal domain
+ * (gmail.com, outlook.com, yahoo.com), and is deleted at the end.
  *
  * It refuses to run against anything but localhost.
  */
@@ -151,9 +152,11 @@ console.log(`\nGradLeap API end-to-end test, run ${RUN}, against ${BASE}\n`);
 
 try {
   console.log("Registration and validation");
-  await check("rejects a personal email for a student", async () => {
-    const r = await anon.auth("sign-up", { role: "student", fullName: "X", email: "x@gmail.com", password: PW, organization: "U" });
-    expect(r.status === 400, `got ${r.status}`);
+  await check("rejects a throwaway inbox and a reserved test domain", async () => {
+    for (const email of [`x${RUN}@mailinator.com`, `x${RUN}@example.com`]) {
+      const r = await anon.auth("sign-up", { role: "student", fullName: "X", email, password: PW, organization: "U" });
+      expect(r.status === 400, `${email} got ${r.status}`);
+    }
   });
   await check("rejects an invalid email", async () => {
     const r = await anon.auth("sign-up", { role: "company", fullName: "X", email: "not-an-email", password: PW, organization: "C" });
@@ -163,9 +166,13 @@ try {
     const r = await anon.auth("sign-up", { role: "company", fullName: "X", email: `x@gltest-co${RUN}.dev`, password: "short", organization: "C" });
     expect(r.status === 400, `got ${r.status}`);
   });
-  await check("rejects a student whose university is not on GradLeap", async () => {
-    const r = await anon.auth("sign-up", { role: "student", fullName: "X", email: `x@${STUDENT_DOMAIN}`, password: PW, organization: "U" });
-    expect(r.status === 400 || r.status === 403, `got ${r.status} ${JSON.stringify(r.data)}`);
+  await check("rejects malformed emails for every account type", async () => {
+    for (const role of ["student", "company", "college", "alumni"]) {
+      for (const email of ["user@gmail", "@gmail.com", "user gmail.com", "user@@gmail.com"]) {
+        const r = await anon.auth("sign-up", { role, fullName: "X", email, password: PW, organization: "U" });
+        expect(r.status === 400, `${role} ${email} got ${r.status}`);
+      }
+    }
   });
   await check("rejects an unknown account type", async () => {
     const r = await anon.auth("sign-up", { role: "admin", fullName: "X", email: `x@gltest-co${RUN}.dev`, password: PW });
@@ -243,9 +250,9 @@ try {
   });
 
   console.log("\nOwner pages and college domain approval");
-  await check("a student domain waits for approval, so students can't sign up yet", async () => {
+  await check("a student can sign up before their college's domain is approved", async () => {
     const r = await anon.auth("sign-up", { role: "student", fullName: "Early", email: `early@${STUDENT_DOMAIN}`, password: PW, organization: "U" });
-    expect(r.status === 400 || r.status === 403, `got ${r.status}`);
+    expect(r.status === 200 && r.data.verify === true, `got ${r.status} ${JSON.stringify(r.data)}`);
   });
   await check("college cannot create an event before its domain is approved", async () => {
     const r = await college.ok("createEvent", { title: "Too early", createdBy: ids.college });
@@ -326,9 +333,9 @@ try {
     ids.s2 = (await signUpAndVerify(s2, { role: "student", fullName: "Omar Student", email: emails.s2, password: PW, organization: "GL Test University" })).id;
     ids.s3 = (await signUpAndVerify(s3, { role: "student", fullName: "Lina Student", email: emails.s3, password: PW, organization: "GL Test University" })).id;
   });
-  await check("a student cannot sign up as a company with a university email", async () => {
+  await check("an employer can sign up with a university email", async () => {
     const r = await anon.auth("sign-up", { role: "company", fullName: "X", email: `x@${STUDENT_DOMAIN}`, password: PW, organization: "X" });
-    expect(r.status === 400, `got ${r.status}`);
+    expect(r.status === 200 && r.data.verify === true, `got ${r.status} ${JSON.stringify(r.data)}`);
   });
   await check("student saves a profile; cannot set their own résumé score", async () => {
     await s1.ok("updateStudentProfile", ids.s1, { degree: "BE Computer Science", graduation_year: 2026, skills: ["Python", "SQL"], resume_score: 100, bio: "Hi" });
@@ -662,11 +669,68 @@ try {
     expect((await other.rpc("listNotifications")).status === 401, "other device still signed in");
     expect((await me.rpc("listNotifications")).status === 200, "this device signed out");
   });
+
+  console.log("\nAny email domain, for every account type");
+  // Personal mailboxes are named gltest-<run>-... so the clean-up below finds them.
+  const personal = (who, domain) => `gltest-${RUN}-${who}@${domain}`;
+  /** Sign up, confirm, then sign in from a fresh browser and read the role the session carries. */
+  async function joinsWith(body, wantRole) {
+    const c = new Client(body.email);
+    const r = await c.auth("sign-up", body);
+    expect(r.status === 200 && r.data.verify === true, `sign-up ${body.email} -> ${r.status} ${JSON.stringify(r.data)}`);
+    expect(!c.cookie, `${body.email} signed in before confirming`);
+    const early = await c.auth("sign-in", { email: body.email, password: PW });
+    expect(early.status === 403 && early.data.code === "unverified", `${body.email} early sign-in ${early.status}`);
+    const v = await c.auth("verify-email", { token: await mailedToken(body.email, "verify-email") });
+    expect(v.status === 200 && v.data.profile?.role === wantRole, `verify ${body.email} -> ${v.status} ${JSON.stringify(v.data)}`);
+    const fresh = new Client(`${body.email} again`);
+    const s = await fresh.auth("sign-in", { email: body.email, password: PW });
+    expect(s.status === 200 && fresh.cookie, `sign-in ${body.email} -> ${s.status}`);
+    const me = await fresh.req("/api/auth/session", { method: "GET" });
+    expect(me.data.user?.role === wantRole, `${body.email} session role ${JSON.stringify(me.data)}`);
+    return { client: fresh, id: me.data.user.profileId };
+  }
+  const generic = {};
+  for (const [label, domain] of [["Gmail", "gmail.com"], ["Outlook", "outlook.com"], ["Yahoo", "yahoo.com"]]) {
+    await check(`${label}: student, employer and college sign up, confirm and sign in with the right role`, async () => {
+      generic[`s-${domain}`] = await joinsWith({ role: "student", fullName: `${label} Student`, email: personal("student", domain), password: PW, organization: "Any University" }, "student");
+      generic[`c-${domain}`] = await joinsWith({ role: "company", fullName: `${label} Recruiter`, email: personal("company", domain), password: PW, organization: "Any Co" }, "company");
+      generic[`e-${domain}`] = await joinsWith({ role: "college", fullName: `${label} Careers`, email: personal("college", domain), password: PW, organization: "Any College", studentEmail: `f1@students.gltest-gen${RUN}.dev` }, "event_manager");
+    });
+    await check(`${label}: alumni mentor signs up with the alumni code, confirms and signs in`, async () => {
+      expect(ev?.alumni_code, "no alumni code from the event");
+      await joinsWith({ role: "alumni", fullName: `${label} Mentor`, email: personal("alumni", domain), password: PW, organization: "Any Co", alumniCode: ev.alumni_code }, "alumni");
+    });
+  }
+  await check("college email: student, employer and college sign up, confirm and sign in", async () => {
+    await joinsWith({ role: "student", fullName: "Uni Student", email: `uni-student@${STUDENT_DOMAIN}`, password: PW, organization: "GL Test University" }, "student");
+    await joinsWith({ role: "company", fullName: "Uni Employer", email: `uni-company@${STUDENT_DOMAIN}`, password: PW, organization: "Campus Co" }, "company");
+    await joinsWith({ role: "college", fullName: "Uni Careers", email: `uni-careers@${UNI}`, password: PW, organization: "GL Test University", studentEmail: `f2@${STUDENT_DOMAIN}` }, "event_manager");
+  });
+  await check("corporate email: student, employer and college sign up, confirm and sign in", async () => {
+    await joinsWith({ role: "student", fullName: "Corp Student", email: `student@gltest-corp${RUN}.dev`, password: PW, organization: "Any University" }, "student");
+    await joinsWith({ role: "company", fullName: "Corp Recruiter", email: `talent@gltest-corp${RUN}.dev`, password: PW, organization: "Corp" }, "company");
+    await joinsWith({ role: "college", fullName: "Corp Host", email: `events@gltest-corp${RUN}.dev`, password: PW, organization: "Corp Events", studentEmail: `f3@students.gltest-corpuni${RUN}.dev` }, "event_manager");
+  });
+  await check("a Gmail account gets no extra access: no owner pages, and a Gmail college still waits for approval", async () => {
+    const st = generic["s-gmail.com"];
+    expect((await st.client.rpc("adminOverview")).status === 404, "student reached the owner overview");
+    expect((await st.client.req("/api/admin/college-domains", { method: "GET" })).status === 404, "student reached college approvals");
+    const r = await st.client.rpc("createEvent", { title: "Not mine", createdBy: st.id });
+    expect(r.status === 403, `student createEvent ${r.status}`);
+    const col = generic["e-gmail.com"];
+    const e = await col.client.ok("createEvent", { title: "Before approval", createdBy: col.id });
+    expect(e.ok === false, `unapproved Gmail college created an event: ${JSON.stringify(e)}`);
+  });
+  await check("the same Gmail address can't be registered twice, in any letter case", async () => {
+    const r = await anon.auth("sign-up", { role: "company", fullName: "Dup", email: personal("student", "gmail.com").toUpperCase(), password: PW, organization: "X" });
+    expect(r.status === 409, `got ${r.status}`);
+  });
 } finally {
   // Remove everything this run created. Role rows and events are keyed by the
   // profile id but use ON DELETE SET NULL, so they go first.
-  const domains = ["%@gltest-%.dev", `%@%${UNI}`];
-  const people = await sql`select id from profiles where email ilike ${domains[0]} or email ilike ${domains[1]} or email = ${ADMIN}`;
+  const domains = ["%@gltest-%.dev", `%@%${UNI}`, `gltest-${RUN}-%`];
+  const people = await sql`select id from profiles where email ilike ${domains[0]} or email ilike ${domains[1]} or email ilike ${domains[2]} or email = ${ADMIN}`;
   const list = people.map((p) => p.id);
   if (list.length) {
     await sql.transaction([
@@ -674,11 +738,11 @@ try {
       sql`delete from students where id = any(${list}::text[])`,
       sql`delete from companies where id = any(${list}::text[])`,
       sql`delete from colleges where id = any(${list}::text[])`,
-      sql`delete from college_domains where domain like ${"%" + UNI} or domain like 'students.gltest-admin%'`,
+      sql`delete from college_domains where domain like ${"%" + UNI} or domain like 'students.gltest-%'`,
       sql`delete from profiles where id = any(${list}::text[])`,
     ]);
   }
-  const left = await sql`select count(*)::int as n from profiles where email ilike ${domains[0]} or email = ${ADMIN}`;
+  const left = await sql`select count(*)::int as n from profiles where email ilike ${domains[0]} or email ilike ${domains[2]} or email = ${ADMIN}`;
   console.log(`\nCleaned up ${list.length} test accounts (${left[0].n} left).`);
 }
 

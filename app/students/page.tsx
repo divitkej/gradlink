@@ -3,7 +3,7 @@ import SignUpForm from "@/components/gradleap/SignUpForm";
 
 export const metadata = {
   title: "Student sign-up · GradLeap",
-  description: "Create your GradLeap student account with your university email.",
+  description: "Create your GradLeap student account with any email you use.",
   alternates: { canonical: "/students" },
 };
 
