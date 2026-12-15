@@ -179,14 +179,7 @@ export default function GradLeapSignIn({ studentOnly = false }: { studentOnly?: 
         </form>
 
         <p style={{ fontSize: 12, lineHeight: 1.6, color: "var(--text-muted)", textAlign: "center", marginTop: 18, paddingTop: 16, borderTop: "1px solid var(--border)" }}>
-          {studentOnly ? (
-            <>Use your <span style={{ color: "var(--text-2)" }}>university email</span>.</>
-          ) : (
-            <>
-              Companies: use your <span style={{ color: "var(--text-2)" }}>company email</span>. Students: use your{" "}
-              <span style={{ color: "var(--text-2)" }}>university email</span>.
-            </>
-          )}
+          Use the <span style={{ color: "var(--text-2)" }}>email you signed up with</span>.
         </p>
 
         <p style={{ fontSize: 13.5, color: "var(--text-2)", textAlign: "center", marginTop: 16 }}>

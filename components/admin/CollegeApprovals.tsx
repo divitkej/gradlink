@@ -10,8 +10,8 @@ import { ApiError } from "@/lib/api-client";
 import { listCollegeDomains, decideCollegeDomain, type CollegeDomain, type DomainStatus } from "@/lib/college-domains";
 
 /* ============================================================
-   Owner page (/admin/colleges): approve the email domains colleges
-   sign up with. Students can only register on approved domains.
+   Owner page (/admin/colleges): approve the students' email domains
+   colleges give at sign-up. An approved college can create events.
    Only the emails in ADMIN_EMAILS get data; everyone else sees 404.
    ============================================================ */
 
@@ -107,7 +107,7 @@ export default function CollegeApprovals() {
     try {
       setDomains(await decideCollegeDomain(d.domain, action, approveAs));
       setNotice(action === "approve"
-        ? `Approved. Students with @${(approveAs || d.domain).trim().toLowerCase()} addresses can now sign up.`
+        ? `Approved @${(approveAs || d.domain).trim().toLowerCase()}. That college can now create events.`
         : `Rejected @${d.domain}.`);
     } catch (e) {
       setNotice(e instanceof ApiError ? e.message : "Couldn't reach the server.");
@@ -138,7 +138,7 @@ export default function CollegeApprovals() {
         {notice && <div role="status" style={{ fontSize: 13.5, color: "var(--text)", padding: "12px 14px", border: "1px solid var(--border-strong)", borderRadius: "var(--r-md)" }}>{notice}</div>}
         <SectionCard title={`Waiting for approval (${pending.length})`}>
           <p style={{ fontSize: 13, lineHeight: 1.5, color: "var(--text-muted)", marginBottom: 4 }}>
-            Approving a domain lets students with that email sign up. Approve it exactly as given unless you are sure: widening dubai.bits-pilani.ac.in to bits-pilani.ac.in would also admit the other campuses.
+            Approving a domain lets the college that gave it create events. Approve it exactly as given unless you are sure: widening dubai.bits-pilani.ac.in to bits-pilani.ac.in would also cover the other campuses.
           </p>
           {pending.length === 0
             ? <p style={{ fontSize: 13.5, color: "var(--text-muted)" }}>No colleges are waiting.</p>

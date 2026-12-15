@@ -131,7 +131,7 @@ async function signUp(request: Request, body: Body): Promise<Response> {
   if (!fullName) throw new HttpError(400, "Enter your full name.");
   if (!validEmail(email)) throw new HttpError(400, MSG.badEmail);
   if (!validPassword(body.password)) throw new HttpError(400, MSG.weak);
-  await checkSignUpEmail(role, email);
+  checkSignUpEmail(email);
   // With email switched off nobody proves they own the address they sign up
   // with. For an ADMIN_EMAILS address that would hand over the owner pages,
   // so only the first one can be claimed that way (the owner, right after

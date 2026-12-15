@@ -45,14 +45,28 @@ test("email domains are read case-insensitively", () => {
   assert.equal(emailDomain("no-at-sign"), "");
 });
 
-test("personal, throwaway and reserved domains are blocked, with subdomains", () => {
+test("sign-up accepts personal, university and company domains for every account type", () => {
+  // isThrowawayDomain is the only domain rule sign-up applies (checkSignUpEmail).
+  for (const email of [
+    "user@gmail.com", "user@outlook.com", "user@hotmail.com", "user@yahoo.com", "user@icloud.com",
+    "user@proton.me", "user@yahoo.co.in", "f20250409@dubai.bits-pilani.ac.in", "recruiter@acme-corp.com",
+  ]) {
+    assert.equal(isThrowawayDomain(emailDomain(email)), false, email);
+  }
+});
+
+test("sign-up still refuses throwaway inboxes and reserved test domains, with subdomains", () => {
+  for (const email of ["x@mailinator.com", "x@yopmail.com", "x@example.com", "x@mail.example.org", "x@localhost", "no-at-sign"]) {
+    assert.equal(isThrowawayDomain(emailDomain(email)), true, email);
+  }
+});
+
+test("a college's students' domain must be an institution's own, not personal or throwaway", () => {
   assert.equal(isBlockedDomain("gmail.com"), true);
   assert.equal(isBlockedDomain("example.com"), true);
   assert.equal(isBlockedDomain("mail.example.com"), true);
   assert.equal(isBlockedDomain(""), true);
   assert.equal(isBlockedDomain("dubai.bits-pilani.ac.in"), false);
-  assert.equal(isThrowawayDomain("example.org"), true);
-  assert.equal(isThrowawayDomain("gmail.com"), false, "alumni may use a personal address");
 });
 
 test("a student domain covers its subdomains only", () => {

@@ -14,7 +14,7 @@ const modules = [
   {
     icon: UserCircle,
     name: "Student Career Profile",
-    desc: "One career profile for every student, tied to their college email.",
+    desc: "One career profile for every student, tied to their email.",
     bullets: ["Resume, skills, projects, links", "Career goals and target roles", "Event history and company connections"],
     mini: "profile",
   },

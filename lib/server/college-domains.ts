@@ -5,18 +5,18 @@ import { domainWithin, emailDomain, isBlockedDomain, isSharedSuffix, isThrowaway
 import type { AuthUser } from "./session";
 
 /* ============================================================
-   Who may sign up with which email.
+   Who may sign up with which email, and college approval.
 
-   A college signs up with its staff email and a sample of what its
-   students' emails look like (f20250409@dubai.bits-pilani.ac.in). The
-   domain of the sample (dubai.bits-pilani.ac.in) is the student domain,
-   and it waits for the owner to approve it at /admin/colleges, because
-   staff and students often use different domains. Students can only sign
-   up on an approved student domain or one of its subdomains, so every
-   student account belongs to a known institution. Employers use any work
-   domain that is not personal, throwaway or an approved student domain.
-   Alumni mentors join with a college's alumni code and may use any address
-   that is not throwaway, since their student email has usually stopped working.
+   Every account type (student, employer, college, alumni mentor) may sign
+   up with any address it can confirm: personal (Gmail, Outlook, Yahoo,
+   iCloud...), university or company. Only throwaway inboxes and reserved
+   test domains are refused. Every new account still confirms its email
+   before it can sign in.
+
+   A college also gives a sample of what its students' emails look like
+   (f20250409@dubai.bits-pilani.ac.in). The domain of the sample
+   (dubai.bits-pilani.ac.in) waits for the owner to approve it at
+   /admin/colleges, and the college can create events once it is approved.
    Emails in ADMIN_EMAILS skip the email rules so the owner can always get in.
    ============================================================ */
 
@@ -35,11 +35,7 @@ export interface CollegeDomain {
 }
 
 const MSG = {
-  personal: "Use your official email address. Personal and temporary addresses (like Gmail or Outlook) can't be used on GradLeap.",
   throwaway: "Use an email address you keep. Temporary inboxes can't be used on GradLeap.",
-  studentPending: "Your university has applied to join GradLeap and is being reviewed. You can sign up once it's approved.",
-  studentUnknown: "Your university isn't on GradLeap yet. Ask your careers office to register, then sign up with your university email.",
-  companyIsCollege: "That's a university email address. Sign up as a student or college instead, or use your company email.",
   sampleMissing: "Enter an example of your students' email addresses, like f20250409@dubai.bits-pilani.ac.in.",
   samplePersonal: "Your students' example email must be on your institution's domain, not a personal one like Gmail.",
   sampleShared: "That example email's domain is shared by many institutions. Use your students' full email domain, like dubai.bits-pilani.ac.in.",
@@ -99,25 +95,14 @@ export function studentDomainFromSample(sample: string): string {
   return domain;
 }
 
-/** Throws a message the person can act on when this role can't use this email. */
-export async function checkSignUpEmail(role: SignUpRole, email: string): Promise<void> {
+/**
+ * Throws a message the person can act on when this email can't be used to
+ * sign up. The same rule for every account type: any address but a throwaway
+ * inbox or a reserved test domain.
+ */
+export function checkSignUpEmail(email: string): void {
   if (isAdminEmail(email)) return;
-  const domain = emailDomain(email);
-  if (role === "alumni") {
-    if (isThrowawayDomain(domain)) throw new HttpError(400, MSG.throwaway);
-    return;
-  }
-  if (isBlockedDomain(domain)) throw new HttpError(400, MSG.personal);
-
-  if (role === "student") {
-    const reg = await registrationFor(domain);
-    if (reg?.status === "approved" && domainWithin(domain, reg.domain)) return;
-    throw new HttpError(403, reg ? MSG.studentPending : MSG.studentUnknown);
-  }
-  if (role === "company") {
-    const reg = await registrationFor(domain);
-    if (reg?.status === "approved") throw new HttpError(400, MSG.companyIsCollege);
-  }
+  if (isThrowawayDomain(emailDomain(email))) throw new HttpError(400, MSG.throwaway);
 }
 
 /**

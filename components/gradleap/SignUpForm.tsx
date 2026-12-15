@@ -24,19 +24,19 @@ const ROLE_CONFIG: Record<Role, {
   student: {
     badge: "Student account", icon: GraduationCap, accent: "var(--accent)",
     orgLabel: "University name", orgPlaceholder: "Your university", orgIcon: GraduationCap,
-    emailPlaceholder: "you@university.ac.ae", emailNote: "Use your university email. Your university must already be registered on GradLeap.",
+    emailPlaceholder: "you@example.com", emailNote: "Any email you use works, including a personal one like Gmail or Outlook. Temporary inboxes are not accepted.",
     subtitle: "Get fair-ready and tracked from check-in to offer.", label: "student",
   },
   company: {
     badge: "Company account", icon: Building2, accent: "var(--accent-2)",
     orgLabel: "Company name", orgPlaceholder: "Your company", orgIcon: Building2,
-    emailPlaceholder: "you@company.com", emailNote: "Use your company email. Personal addresses like Gmail or Outlook are not accepted.",
+    emailPlaceholder: "you@company.com", emailNote: "Your work email or a personal one like Gmail or Outlook. Temporary inboxes are not accepted.",
     subtitle: "Scan once, shortlist smarter, follow up faster.", label: "company",
   },
   college: {
     badge: "College / Event host", icon: Briefcase, accent: "var(--amber)",
     orgLabel: "Institution / Organization name", orgPlaceholder: "Your career centre or organisation", orgIcon: Building2,
-    emailPlaceholder: "you@institution.ac.ae", emailNote: "Use your official institution email. Personal addresses like Gmail or Outlook are not accepted.",
+    emailPlaceholder: "you@institution.ac.ae", emailNote: "Your institution email or a personal one like Gmail or Outlook. Temporary inboxes are not accepted.",
     subtitle: "Run events, track engagement, and prove outcomes.", label: "college / event host",
   },
   alumni: {
@@ -245,7 +245,7 @@ export default function SignUpForm({ role, alumniCode = "", signInHref = "/sign-
             <Field id="studentEmail" label="Student email example" type="email" placeholder="f20250409@dubai.bits-pilani.ac.in" icon={<GraduationCap size={16} />} value={studentEmail} onChange={setStudentEmail} autoComplete="off" />
             <p style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 7 }}>
               {studentDomain.includes(".")
-                ? `Students with @${studentDomain} addresses can sign up once GradLeap approves your college.`
+                ? `GradLeap reviews @${studentDomain} before your college can create events.`
                 : "What one of your students' email addresses looks like. It can be made up; we only use the part after the @."}
             </p>
           </div>
