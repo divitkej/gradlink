@@ -236,5 +236,5 @@ from the browser. Open items are tracked in `docs/checklists/security.md`.
 
 | Contributor | Role |
 |---|---|
-| [@divitkej](https://github.com/divitkej) | Creator and maintainer |
-| [@BharatGupta09](https://github.com/BharatGupta09) | Contributor — Neon + Cloudflare Workers migration |
+| [@divitkej](https://github.com/divitkej) | Creator and Maintainer |
+| [@BharatGupta09](https://github.com/BharatGupta09) | Creator and Maintainer |
