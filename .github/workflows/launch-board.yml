@@ -4,9 +4,14 @@
 # closes (a PR that ticks an item shows it as in progress), every 6 hours as a
 # catch-up, and on demand from the Actions tab.
 #
-# pull_request_target is used so the job runs with main's code and a token
-# that can push. It never checks out or runs code from the pull request: it
-# only reads PR titles, descriptions and changed checklist lines through the API.
+# Pull requests use the plain pull_request trigger. GitHub blocks
+# pull_request_target on public repositories by default, which made every PR
+# run fail at startup. For a branch in this repository, pull_request still gets
+# a token that can push. The job always checks out main and runs main's
+# generator: it never runs code from the pull request, and only reads PR
+# titles, descriptions and changed checklist lines through the API. Pull
+# requests from forks get a read-only token, so the job skips them and the
+# 6-hourly run picks them up.
 name: Launch board
 
 on:
@@ -17,7 +22,7 @@ on:
       - "launch-board/generate.mjs"
       - "launch-board/template.html"
       - ".github/workflows/launch-board.yml"
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, edited, synchronize, ready_for_review, converted_to_draft, closed]
   schedule:
     - cron: "17 */6 * * *"
@@ -33,6 +38,8 @@ concurrency:
 
 jobs:
   rebuild:
+    # Skip pull requests from forks: their token cannot push the board.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
